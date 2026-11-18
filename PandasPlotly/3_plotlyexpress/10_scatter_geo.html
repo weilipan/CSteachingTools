@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第十章：Plotly Graph Objects 與子圖排版 (go & make_subplots)</title>
+    <!-- 引入基礎公用版型與樣式 -->
+    <link rel="stylesheet" href="../../theme.css" />
+    <script src="../../layout.js" defer></script>
+    
+    <!-- 引入 Plotly.js 以在網頁上動態渲染範例圖表 -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    
+    <style>
+        .code-block {
+            background-color: var(--bg-body, #f6f8fa);
+            border: 1px solid var(--border-color, #e1e4e8);
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            box-shadow: inset 0 1px 3px rgba(27,31,35,0.05);
+            flex-grow: 1;
+            line-height: 1.5;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid var(--border-color, #e1e4e8);
+            padding: 8px;
+            text-align: center;
+        }
+        .data-table th {
+            background-color: var(--bg-body, #f6f8fa);
+            color: var(--text-main, #24292e);
+            font-weight: 600;
+        }
+        .param-name {
+            font-weight: bold;
+            color: var(--accent-color, #0366d6);
+            background-color: #f0f8ff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, monospace;
+        }
+        
+        /* 左右對照與互動遊樂場區塊樣式 */
+        .playground {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: stretch;
+            margin-bottom: 20px;
+        }
+        .playground-left, .playground-right {
+            flex: 1 1 320px;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .control-panel {
+            background-color: #f0f8ff;
+            border: 1px solid #cce5ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .control-group {
+            margin-bottom: 12px;
+        }
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-main, #24292e);
+            font-size: 0.9rem;
+        }
+        .control-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color, #e1e4e8);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            background-color: white;
+            cursor: pointer;
+        }
+        .control-group select:focus {
+            outline: none;
+            border-color: var(--accent-color, #0366d6);
+        }
+        .chart-container {
+            border: 1px solid var(--border-color, #e1e4e8);
+            border-radius: 8px;
+            padding: 10px;
+            background-color: var(--bg-card, #ffffff);
+            box-shadow: var(--shadow-sm, 0 1px 3px rgba(27,31,35,0.12));
+            flex-grow: 1;
+            display: block; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="section-title">第十章：進階客製化與多圖表排版 (go &amp; make_subplots)</h1>
+        
+        <div class="grid" style="grid-template-columns: 1fr; margin-bottom: 20px;">
+            <div class="card">
+                <h2>1. 準備對照資料 (咖啡廳上半年營運數據)</h2>
+                <p>當 <code>plotly.express</code> 無法滿足高度客製化，或是需要將<strong>不同種類的圖表（例如長條圖 + 折線圖）</strong>並排、上下疊加甚至共用雙 Y 軸時，就需要請出底層核心模組 <code>plotly.graph_objects</code> (簡稱 <code>go</code>) 與子圖神器 <code>make_subplots</code>！</p>
+                <pre class="code-block" style="flex-grow: 0;"><code>import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+months = ['1月', '2月', '3月', '4月', '5月', '6月']
+revenue = [120, 135, 110, 150, 175, 190]   # 營業額 (萬元)
+profit_rate = [18, 22, 15, 25, 28, 32]     # 淨利率 (%)</code></pre>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 20px;">
+            <h2>2. 互動學習：make_subplots 排版與組合實驗室 🧪</h2>
+            <p><strong>親自動手玩玩看！</strong> 觀察如何透過 <code>rows</code>、<code>cols</code> 劃分畫布網格，並使用 <code>fig.add_trace(..., row=..., col=...)</code> 將圖層精準放入指定位置！</p>
+            
+            <div class="playground">
+                <!-- 左側：控制面板與程式碼 -->
+                <div class="playground-left">
+                    <div class="control-panel">
+                        <div class="control-group">
+                            <label>📐 layout_mode (子圖網格排版模式)</label>
+                            <select id="sel-layout">
+                                <option value="1x2">rows=1, cols=2 (左右並排儀表板)</option>
+                                <option value="2x1">rows=2, cols=1 (上下堆疊比較)</option>
+                                <option value="secondary_y">secondary_y=True (單圖雙 Y 軸疊加)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>🔗 shared_axes (共用座標軸對齊)</label>
+                            <select id="sel-shared">
+                                <option value="false">False (各自獨立座標軸)</option>
+                                <option value="true">True (共用 X 軸，縮放連動)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>🎨 trace_style (圖層樣式與資料標籤)</label>
+                            <select id="sel-style">
+                                <option value="basic">基礎圖層 (純長條與折線)</option>
+                                <option value="rich">進階客製化 (自訂配色 + 顯示數值標籤)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <pre class="code-block"><code id="dynamic-code">載入中...</code></pre>
+                </div>
+                
+                <!-- 右側：即時渲染的圖表 -->
+                <div class="playground-right">
+                    <div id="interactive-chart" class="chart-container" style="width:100%; min-height:480px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 1fr;">
+            <div class="card">
+                <h2>📝 本章核心語法與參數解析</h2>
+                <ul>
+                    <li><span class="param-name">go.Figure()</span> 與 <span class="param-name">fig.add_trace()</span>：<code>graph_objects</code> 採用「先建立空畫布，再一層層疊加圖層 (Trace)」的積木思維。常見的圖層物件有 <code>go.Bar()</code>（長條圖）、<code>go.Scatter()</code>（折線與散佈圖）、<code>go.Pie()</code>（圓餅圖）。</li>
+                    <li><span class="param-name">make_subplots(rows, cols)</span>：建立多宮格畫布的核心函數。注意 Plotly 的網格索引是<strong>從 1 開始計算</strong>（例如左上角第一格是 <code>row=1, col=1</code>，而非程式語言常見的 0）。</li>
+                    <li><span class="param-name">specs=[[{"secondary_y": True}]]</span>：在商業儀表板中極為實用！當兩個指標單位不同（例如「營業額：萬元」與「淨利率：%」）卻想畫在同一張圖上對照趨勢時，透過開啟 <code>secondary_y</code> 即可建立左右雙 Y 軸。</li>
+                    <li><span class="param-name">shared_xaxes=True</span>：在上下堆疊子圖（<code>rows=2, cols=1</code>）時開啟此參數，不僅能隱藏上方圖表重複的 X 軸標籤讓畫面更乾淨，用滑鼠框選放大其中一張圖時，另一張圖也會<strong>同步縮放</strong>！</li>
+                    <li><span class="param-name">fig.update_layout()</span>：統一調整整張畫布的全局外觀，例如總標題（<code>title_text</code>）、圖例位置（<code>legend</code>）、高度（<code>height</code>）與 hover 互動模式（<code>hovermode="x unified"</code>）。</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 互動邏輯腳本 -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const selLayout = document.getElementById('sel-layout');
+            const selShared = document.getElementById('sel-shared');
+            const selStyle = document.getElementById('sel-style');
+            const codeBlock = document.getElementById('dynamic-code');
+
+            const months = ['1月', '2月', '3月', '4月', '5月', '6月'];
+            const revenue = [120, 135, 110, 150, 175, 190];
+            const profitRate = [18, 22, 15, 25, 28, 32];
+
+            function updatePlayground() {
+                const layoutMode = selLayout.value;
+                const isShared = selShared.value === 'true';
+                const isRich = selStyle.value === 'rich';
+
+                // 雙 Y 軸模式下自動停用 shared_axes 選項提示
+                selShared.disabled = (layoutMode === 'secondary_y');
+
+                // 1. 動態生成對應的 Python 程式碼
+                let codeStr = '';
+
+                if (layoutMode === '1x2') {
+                    codeStr += `fig = make_subplots(
+    rows=1, cols=2,
+    subplot_titles=('月營業額 (萬元)', '淨利率趨勢 (%)')${isShared ? ',\n    shared_yaxes=True' : ''}
+)\n\n`;
+                } else if (layoutMode === '2x1') {
+                    codeStr += `fig = make_subplots(
+    rows=2, cols=1,
+    subplot_titles=('月營業額 (萬元)', '淨利率趨勢 (%)')${isShared ? ',\n    shared_xaxes=True' : ''}
+)\n\n`;
+                } else {
+                    codeStr += `# 建立支援左右雙 Y 軸的畫布
+fig = make_subplots(specs=[[{"secondary_y": True}]])\n\n`;
+                }
+
+                // Trace 1: Bar
+                codeStr += `# 加入第一層：長條圖 (營業額)
+fig.add_trace(
+    go.Bar(
+        x=months, y=revenue, name='營業額'${isRich ? `,
+        marker_color='#3498db',
+        text=revenue, textposition='auto'` : ''}
+    ),
+    ${layoutMode === 'secondary_y' ? 'secondary_y=False' : 'row=1, col=1'}
+)\n\n`;
+
+                // Trace 2: Scatter
+                let posArg = '';
+                if (layoutMode === '1x2') posArg = 'row=1, col=2';
+                else if (layoutMode === '2x1') posArg = 'row=2, col=1';
+                else posArg = 'secondary_y=True';
+
+                codeStr += `# 加入第二層：折線圖 (淨利率)
+fig.add_trace(
+    go.Scatter(
+        x=months, y=profit_rate, name='淨利率',
+        mode='${isRich ? 'lines+markers+text' : 'lines+markers'}'${isRich ? `,
+        line=dict(color='#e74c3c', width=3),
+        text=[f'{r}%' for r in profit_rate],
+        textposition='top center'` : ''}
+    ),
+    ${posArg}
+)\n\n`;
+
+                codeStr += `fig.update_layout(title_text='上半年營運儀表板', height=450)
+fig.show()`;
+
+                codeBlock.innerText = codeStr;
+
+                // 2. 動態更新 Plotly.js 渲染圖表
+                let traces = [];
+                let layout = {
+                    title: { text: '上半年營運儀表板', font: { size: 18 } },
+                    height: 460,
+                    margin: { t: 80, l: 55, r: 55, b: 45 },
+                    plot_bgcolor: '#fafbfc',
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    legend: { orientation: 'h', y: 1.13, x: 0.5, xanchor: 'center' }
+                };
+
+                const barTrace = {
+                    type: 'bar',
+                    x: months,
+                    y: revenue,
+                    name: '營業額 (萬元)',
+                    marker: {
+                        color: isRich ? '#3498db' : '#636efa',
+                        line: isRich ? { color: '#2980b9', width: 1 } : {}
+                    },
+                    text: isRich ? revenue : undefined,
+                    textposition: isRich ? 'auto' : 'none',
+                    hovertemplate: '%{x} 營業額: <b>%{y} 萬元</b><extra></extra>'
+                };
+
+                const lineTrace = {
+                    type: 'scatter',
+                    x: months,
+                    y: profitRate,
+                    name: '淨利率 (%)',
+                    mode: isRich ? 'lines+markers+text' : 'lines+markers',
+                    line: {
+                        color: isRich ? '#e74c3c' : '#ef553b',
+                        width: isRich ? 3 : 2
+                    },
+                    marker: { size: isRich ? 8 : 6 },
+                    text: isRich ? profitRate.map(r => r + '%') : undefined,
+                    textposition: 'top center',
+                    hovertemplate: '%{x} 淨利率: <b>%{y}%</b><extra></extra>'
+                };
+
+                if (layoutMode === '1x2') {
+                    barTrace.xaxis = 'x';
+                    barTrace.yaxis = 'y';
+                    lineTrace.xaxis = 'x2';
+                    lineTrace.yaxis = 'y2';
+                    traces = [barTrace, lineTrace];
+
+                    layout.grid = { rows: 1, columns: 2, pattern: 'independent' };
+                    layout.xaxis = { domain: [0, 0.45] };
+                    layout.yaxis = { title: '營業額 (萬元)', gridcolor: '#e1e4e8' };
+                    layout.xaxis2 = { domain: [0.55, 1] };
+                    layout.yaxis2 = {
+                        title: isShared ? '' : '淨利率 (%)',
+                        matches: isShared ? 'y' : undefined,
+                        showticklabels: !isShared,
+                        gridcolor: '#e1e4e8'
+                    };
+                    layout.annotations = [
+                        { text: '月營業額 (萬元)', x: 0.225, y: 1.05, xref: 'paper', yref: 'paper', showarrow: false, font: { size: 14, weight: 'bold' } },
+                        { text: '淨利率趨勢 (%)', x: 0.775, y: 1.05, xref: 'paper', yref: 'paper', showarrow: false, font: { size: 14, weight: 'bold' } }
+                    ];
+                } else if (layoutMode === '2x1') {
+                    barTrace.xaxis = 'x';
+                    barTrace.yaxis = 'y';
+                    lineTrace.xaxis = 'x2';
+                    lineTrace.yaxis = 'y2';
+                    traces = [barTrace, lineTrace];
+
+                    layout.grid = { rows: 2, columns: 1, pattern: 'independent' };
+                    layout.yaxis = { domain: [0.56, 0.96], title: '營業額 (萬元)', gridcolor: '#e1e4e8' };
+                    layout.xaxis = {
+                        matches: isShared ? 'x2' : undefined,
+                        showticklabels: !isShared
+                    };
+                    layout.yaxis2 = { domain: [0, 0.40], title: '淨利率 (%)', gridcolor: '#e1e4e8' };
+                    layout.xaxis2 = { anchor: 'y2' };
+                    layout.annotations = [
+                        { text: '月營業額 (萬元)', x: 0.5, y: 1.01, xref: 'paper', yref: 'paper', showarrow: false, font: { size: 14, weight: 'bold' } },
+                        { text: '淨利率趨勢 (%)', x: 0.5, y: 0.45, xref: 'paper', yref: 'paper', showarrow: false, font: { size: 14, weight: 'bold' } }
+                    ];
+                } else {
+                    // secondary_y 模式
+                    barTrace.yaxis = 'y';
+                    lineTrace.yaxis = 'y2';
+                    traces = [barTrace, lineTrace];
+
+                    layout.yaxis = {
+                        title: '營業額 (萬元)',
+                        titlefont: { color: isRich ? '#3498db' : '#636efa' },
+                        tickfont: { color: isRich ? '#3498db' : '#636efa' },
+                        gridcolor: '#e1e4e8',
+                        range: [0, 220]
+                    };
+                    layout.yaxis2 = {
+                        title: '淨利率 (%)',
+                        titlefont: { color: isRich ? '#e74c3c' : '#ef553b' },
+                        tickfont: { color: isRich ? '#e74c3c' : '#ef553b' },
+                        overlaying: 'y',
+                        side: 'right',
+                        showgrid: false,
+                        range: [0, 40]
+                    };
+                    layout.hovermode = 'x unified';
+                }
+
+                Plotly.newPlot('interactive-chart', traces, layout, { responsive: true });
+            }
+
+            // 綁定事件監聽器
+            selLayout.addEventListener('change', updatePlayground);
+            selShared.addEventListener('change', updatePlayground);
+            selStyle.addEventListener('change', updatePlayground);
+
+            // 初始載入渲染
+            setTimeout(updatePlayground, 100);
+            
+            // 監聽視窗大小改變，強制重新繪圖確保 RWD
+            window.addEventListener('resize', function() {
+                Plotly.Plots.resize('interactive-chart');
+            });
+        });
+    </script>
+</body>
+</html>

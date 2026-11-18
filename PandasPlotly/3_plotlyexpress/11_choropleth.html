@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第十一章：Plotly Express 區域著色地圖 (px.choropleth)</title>
+    <!-- 引入基礎公用版型與樣式 -->
+    <link rel="stylesheet" href="../../theme.css" />
+    <script src="../../layout.js" defer></script>
+    
+    <!-- 引入 Plotly.js 以在網頁上動態渲染範例圖表 -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    
+    <style>
+        .code-block {
+            background-color: var(--bg-body, #f6f8fa);
+            border: 1px solid var(--border-color, #e1e4e8);
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            box-shadow: inset 0 1px 3px rgba(27,31,35,0.05);
+            flex-grow: 1;
+            line-height: 1.5;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid var(--border-color, #e1e4e8);
+            padding: 8px;
+            text-align: center;
+        }
+        .data-table th {
+            background-color: var(--bg-body, #f6f8fa);
+            color: var(--text-main, #24292e);
+            font-weight: 600;
+        }
+        .param-name {
+            font-weight: bold;
+            color: var(--accent-color, #0366d6);
+            background-color: #f0f8ff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, monospace;
+        }
+        
+        /* 左右對照與互動遊樂場區塊樣式 */
+        .playground {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: stretch;
+            margin-bottom: 20px;
+        }
+        .playground-left, .playground-right {
+            flex: 1 1 320px;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .control-panel {
+            background-color: #f0f8ff;
+            border: 1px solid #cce5ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .control-group {
+            margin-bottom: 12px;
+        }
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-main, #24292e);
+            font-size: 0.9rem;
+        }
+        .control-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color, #e1e4e8);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            background-color: white;
+            cursor: pointer;
+        }
+        .control-group select:focus {
+            outline: none;
+            border-color: var(--accent-color, #0366d6);
+        }
+        .chart-container {
+            border: 1px solid var(--border-color, #e1e4e8);
+            border-radius: 8px;
+            padding: 10px;
+            background-color: var(--bg-card, #ffffff);
+            box-shadow: var(--shadow-sm, 0 1px 3px rgba(27,31,35,0.12));
+            flex-grow: 1;
+            display: block; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="section-title">第十一章：Plotly Express 區域著色地圖 (px.choropleth)</h1>
+        
+        <div class="grid" style="grid-template-columns: 1fr; margin-bottom: 20px;">
+            <div class="card">
+                <h2>1. 準備對照資料 (全球精品咖啡消費力分佈)</h2>
+                <p>不同於 <code>scatter_geo</code> 是在地圖上「打點」，<code>px.choropleth</code>（統計地圖／面量圖）會依據數值深淺<strong>直接為整個國家或行政區的版圖填滿顏色</strong>，非常適合用來呈現各國人口密度、人均消費力或選舉得票率！</p>
+                <pre class="code-block" style="flex-grow: 0;"><code>import pandas as pd
+import plotly.express as px
+
+data = {
+    '國家': ['芬蘭', '挪威', '荷蘭', '瑞典', '加拿大', '巴西', '美國', '德國', '義大利', '日本', '台灣', '越南'],
+    'ISO代碼': ['FIN', 'NOR', 'NLD', 'SWE', 'CAN', 'BRA', 'USA', 'DEU', 'ITA', 'JPN', 'TWN', 'VNM'],
+    '人均年消費 (公斤)': [12.0, 9.9, 8.4, 8.2, 6.5, 6.1, 4.2, 5.5, 5.9, 3.6, 2.8, 1.5]
+}
+df = pd.DataFrame(data)</code></pre>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 20px;">
+            <h2>2. 互動學習：px.choropleth 參數實驗室 🧪</h2>
+            <p><strong>親自動手玩玩看！</strong> 試著切換不同的 <code>color_continuous_scale</code>（色階主題）與 <code>scope</code>（地理顯示範圍），觀察版圖著色的視覺張力！</p>
+            
+            <div class="playground">
+                <!-- 左側：控制面板與程式碼 -->
+                <div class="playground-left">
+                    <div class="control-panel">
+                        <div class="control-group">
+                            <label>🎨 color_continuous_scale (連續色階主題)</label>
+                            <select id="sel-colorscale">
+                                <option value="YlOrBr">YlOrBr (暖咖啡棕漸層：由淺黃到深褐)</option>
+                                <option value="Viridis">Viridis (科學視覺化標準：紫藍綠黃)</option>
+                                <option value="Blues">Blues (清新海洋藍：由淺藍到深藍)</option>
+                                <option value="Reds">Reds (熱力紅漸層：適合突顯高數值)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>🔍 scope (聚焦特定洲別範圍)</label>
+                            <select id="sel-scope">
+                                <option value="world">world (預設：全球視角)</option>
+                                <option value="europe">europe (聚焦歐洲：北歐咖啡霸主一覽無遺)</option>
+                                <option value="asia">asia (聚焦亞洲：比較台日越消費差異)</option>
+                                <option value="north america">north america (聚焦北美洲)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>🌍 projection (地圖投影法)</label>
+                            <select id="sel-projection">
+                                <option value="natural earth">natural earth (預設：自然地球平面展開)</option>
+                                <option value="orthographic">orthographic (3D 地球儀模式，可拖曳旋轉！)</option>
+                                <option value="equirectangular">equirectangular (等距圓柱投影)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <pre class="code-block"><code id="dynamic-code">載入中...</code></pre>
+                </div>
+                
+                <!-- 右側：即時渲染的圖表 -->
+                <div class="playground-right">
+                    <div id="interactive-chart" class="chart-container" style="width:100%; min-height:460px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 1fr;">
+            <div class="card">
+                <h2>📝 本章重點參數解析</h2>
+                <ul>
+                    <li><span class="param-name">locations</span> 與 <span class="param-name">locationmode</span>：指定地理區域識別碼。預設 <code>locationmode='ISO-3'</code>，使用三位英文字母的國際標準國家代碼（如 <code>TWN</code>、<code>USA</code>、<code>FIN</code>）；若使用美國各州縮寫（如 <code>CA</code>、<code>NY</code>），則需設為 <code>locationmode='USA-states'</code>。</li>
+                    <li><span class="param-name">color</span>：決定版圖著色深淺的核心數值欄位（或類別欄位）。數值越大，在色階上對應的顏色就越深（或越亮，視色盤而定）。</li>
+                    <li><span class="param-name">color_continuous_scale</span>：設定連續數值的漸層色盤。Plotly 內建豐富的色系，例如 <code>px.colors.sequential.YlOrBr</code>、<code>Viridis</code>、<code>Plasma</code>、<code>Blues</code>，也可以使用 <code>_r</code> 後綴將顏色反轉（例如 <code>'Blues_r'</code>）。</li>
+                    <li><span class="param-name">scope</span>：快速裁切地圖顯示的地理區域！支援 <code>'world'</code>、<code>'usa'</code>、<code>'europe'</code>、<code>'asia'</code>、<code>'africa'</code>、<code>'north america'</code> 與 <code>'south america'</code>，不需手動計算經緯度邊界就能自動放大特定洲別。</li>
+                    <li><span class="param-name">geojson</span> 與 <span class="param-name">featureidkey</span>（進階擴充）：若要繪製台灣各縣市、鄉鎮區或自訂行政區地圖，只需讀入外部的 <code>GeoJSON</code> 邊界檔，並透過這兩個參數將 DataFrame 欄位與 GeoJSON 的屬性鍵值綁定即可！</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 互動邏輯腳本 -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const selColorscale = document.getElementById('sel-colorscale');
+            const selScope = document.getElementById('sel-scope');
+            const selProjection = document.getElementById('sel-projection');
+            const codeBlock = document.getElementById('dynamic-code');
+
+            // 原始資料設定
+            const rawData = [
+                {country: '芬蘭', iso: 'FIN', val: 12.0},
+                {country: '挪威', iso: 'NOR', val: 9.9},
+                {country: '荷蘭', iso: 'NLD', val: 8.4},
+                {country: '瑞典', iso: 'SWE', val: 8.2},
+                {country: '加拿大', iso: 'CAN', val: 6.5},
+                {country: '巴西', iso: 'BRA', val: 6.1},
+                {country: '義大利', iso: 'ITA', val: 5.9},
+                {country: '德國', iso: 'DEU', val: 5.5},
+                {country: '美國', iso: 'USA', val: 4.2},
+                {country: '日本', iso: 'JPN', val: 3.6},
+                {country: '台灣', iso: 'TWN', val: 2.8},
+                {country: '越南', iso: 'VNM', val: 1.5}
+            ];
+
+            function updatePlayground() {
+                const scaleVal = selColorscale.value;
+                const scopeVal = selScope.value;
+                const projVal = selProjection.value;
+
+                // 1. 動態生成對應的 Python 程式碼
+                let codeStr = `fig = px.choropleth(
+    df,
+    locations='ISO代碼',             # 指定國家代碼欄位
+    color='人均年消費 (公斤)',       # 依數值深淺為版圖著色
+    hover_name='國家',               # 懸浮提示的大標題
+    color_continuous_scale='${scaleVal}',`;
+
+                if (scopeVal !== 'world') {
+                    codeStr += `
+    scope='${scopeVal}',                # 聚焦特定洲別範圍`;
+                }
+
+                if (projVal !== 'natural earth') {
+                    codeStr += `
+    projection='${projVal}',   # 切換地圖投影法`;
+                }
+
+                codeStr += `
+    title='各國人均咖啡年消費量 (公斤)'
+)
+fig.show()`;
+
+                codeBlock.innerText = codeStr;
+
+                // 2. 動態更新 Plotly.js 渲染圖表
+                const trace = {
+                    type: 'choropleth',
+                    locations: rawData.map(d => d.iso),
+                    locationmode: 'ISO-3',
+                    z: rawData.map(d => d.val),
+                    text: rawData.map(d => d.country),
+                    colorscale: scaleVal,
+                    reversescale: (scaleVal === 'Blues' || scaleVal === 'Reds' || scaleVal === 'YlOrBr'),
+                    zmin: 0,
+                    zmax: 12,
+                    marker: {
+                        line: {
+                            color: '#ffffff',
+                            width: 0.8
+                        }
+                    },
+                    colorbar: {
+                        title: { text: '公斤/年', font: { size: 12 } },
+                        thickness: 15,
+                        len: 0.75
+                    },
+                    hovertemplate: '<b>%{text}</b> (%{location})<br>人均年消費: <b>%{z} 公斤</b><extra></extra>'
+                };
+
+                const layout = {
+                    title: { text: '各國人均咖啡年消費量 (公斤)', font: { size: 18 } },
+                    margin: { t: 60, l: 15, r: 15, b: 15 },
+                    geo: {
+                        scope: scopeVal,
+                        projection: { type: projVal },
+                        showframe: false,
+                        showcoastlines: true,
+                        coastlinecolor: '#cbd5e1',
+                        showland: true,
+                        landcolor: '#f1f5f9',
+                        showocean: true,
+                        oceancolor: '#f8fafc',
+                        showcountries: true,
+                        countrycolor: '#e2e8f0',
+                        bgcolor: 'rgba(0,0,0,0)'
+                    },
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    paper_bgcolor: 'rgba(0,0,0,0)'
+                };
+
+                Plotly.newPlot('interactive-chart', [trace], layout, { responsive: true });
+            }
+
+            // 綁定事件監聽器
+            selColorscale.addEventListener('change', updatePlayground);
+            selScope.addEventListener('change', updatePlayground);
+            selProjection.addEventListener('change', updatePlayground);
+
+            // 初始載入渲染
+            setTimeout(updatePlayground, 100);
+            
+            // 監聽視窗大小改變，強制重新繪圖確保 RWD
+            window.addEventListener('resize', function() {
+                Plotly.Plots.resize('interactive-chart');
+            });
+        });
+    </script>
+</body>
+</html>
