@@ -42,6 +42,7 @@
     .code-line.active-blue { background: #e0f2fe; color: #0369a1; font-weight: bold; border-left: 3px solid var(--accent2); }
     .code-line.active-red { background: #fee2e2; color: #b91c1c; font-weight: bold; border-left: 3px solid var(--red); }
     .code-line.active-yellow { background: #fef3c7; color: #b45309; font-weight: bold; border-left: 3px solid var(--yellow); }
+    .code-line.active-purple { background: #ede9fe; color: #6d28d9; font-weight: bold; border-left: 3px solid var(--accent-purple); }
     
     /* ── Controls & Inputs ── */
     .ctrl-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; justify-content:center;}
@@ -52,6 +53,7 @@
     .btn-red { background: var(--red); } 
     .btn-blue { background: var(--accent2); } 
     .btn-yellow { background: var(--yellow); color: #000; } 
+    .btn-purple { background: var(--accent-purple); } 
     .input-box { background: #ffffff; border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 10px; border-radius: 6px; font-family: monospace; outline: none; width:100%; box-sizing:border-box; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); }
     .input-box:focus { border-color: var(--accent-color); box-shadow: 0 0 0 2px rgba(3, 102, 214, 0.2); }
     
@@ -245,29 +247,32 @@
     </div>
   </div>
 
-  <!-- Module 6: Surgery (substr, erase, insert) -->
+  <!-- Module 6: Surgery (substr, erase, insert, replace) -->
   <div class="card">
-    <div class="section-title">⑥ 字串手術刀 (substr, erase, insert)</div>
+    <div class="section-title">⑥ 字串手術刀 (substr, erase, insert, replace)</div>
     <div class="mod-grid">
       <div>
-        <p class="section-desc"><code>std::string</code> 提供了強大的修改功能。參數通常是 <code>(起始位置 pos, 長度 len)</code>。</p>
+        <p class="section-desc"><code>std::string</code> 提供了強大的修改功能。參數通常是 <code>(起始位置 pos, 長度 len)</code>，而 <code>replace</code> 則結合了刪除與插入：<code>s.replace(pos, len, 新字串)</code>。</p>
         <div class="code-block">
           <span class="code-line"><span style="color:var(--accent-purple);font-weight:bold;">string</span> s = <span style="color:var(--yellow);">"I love Bugs"</span>;</span>
           <span class="code-line" id="m6-c1"><span style="color:var(--accent-purple);font-weight:bold;">string</span> sub = s.<span style="color:var(--accent2);font-weight:bold;">substr</span>(<span class="c-m6-p" style="color:var(--accent3);">7</span>, <span class="c-m6-l" style="color:var(--accent3);">4</span>);</span>
           <span class="code-line" id="m6-c2">s.<span style="color:var(--accent2);font-weight:bold;">erase</span>(<span class="c-m6-p" style="color:var(--accent3);">7</span>, <span class="c-m6-l" style="color:var(--accent3);">4</span>);</span>
           <span class="code-line" id="m6-c3">s.<span style="color:var(--accent2);font-weight:bold;">insert</span>(<span class="c-m6-p" style="color:var(--accent3);">7</span>, <span style="color:var(--yellow);">"Coding "</span>);</span>
+          <span class="code-line" id="m6-c4">s.<span style="color:var(--accent2);font-weight:bold;">replace</span>(<span class="c-m6-p" style="color:var(--accent3);">7</span>, <span class="c-m6-l" style="color:var(--accent3);">4</span>, <span style="color:var(--yellow);">"<span id="c-m6-rep">C++</span>"</span>);</span>
         </div>
       </div>
       <div class="visual-box">
         <div class="mem-row" id="m6-cells" style="margin-bottom:15px;"></div>
         <div class="ctrl-row" style="margin-bottom:10px; font-weight:bold; color:var(--text-main);">
-          <span>pos:</span><input type="number" class="input-box" id="m6-pos" value="7" style="width:50px;">
-          <span>len:</span><input type="number" class="input-box" id="m6-len" value="4" style="width:50px;">
+          <span>pos:</span><input type="number" class="input-box" id="m6-pos" value="7" style="width:55px;">
+          <span>len:</span><input type="number" class="input-box" id="m6-len" value="4" style="width:55px;">
+          <span>str:</span><input type="text" class="input-box" id="m6-rep" value="C++" style="width:90px;" oninput="document.getElementById('c-m6-rep').textContent=this.value;">
         </div>
         <div class="ctrl-row">
           <button class="btn-run btn-yellow" id="btn-m6-s" onclick="runM6('substr')">✂️ substr</button>
           <button class="btn-run btn-red" id="btn-m6-e" onclick="runM6('erase')">🧹 erase</button>
           <button class="btn-run btn-green" id="btn-m6-i" onclick="runM6('insert')">📌 insert</button>
+          <button class="btn-run btn-purple" id="btn-m6-r" onclick="runM6('replace')">🔄 replace</button>
           <button class="btn-run btn-blue" onclick="initM6()">↺ Reset</button>
         </div>
         <div class="out-box" id="m6-out" style="min-height:50px; color:var(--text-muted); font-style:italic;">— 選擇操作 —</div>
@@ -282,12 +287,13 @@ const sleep = ms => new Promise(res => setTimeout(res, ms));
 function hl(id, cls) { let el = document.getElementById(id); if(el) el.className = 'code-line ' + cls; }
 function clr(prefix, max) { for(let i=0; i<=max; i++) { let el = document.getElementById(prefix + i); if(el) el.className = 'code-line'; } }
 function disableBtn(id, dis) { let btn = document.getElementById(id); if(btn) btn.disabled = dis; }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 function createCells(containerId, str, asCharArr=false) {
   const c = document.getElementById(containerId); c.innerHTML = '';
   const prefix = containerId.substring(0, 2); 
   for(let i=0; i<str.length; i++) {
-    c.innerHTML += `<div class="cell-wrap"><div class="str-cell" id="${prefix}-c${i}">${str[i]===' '?'␣':str[i]}</div><div class="str-idx">${i}</div></div>`;
+    c.innerHTML += `<div class="cell-wrap"><div class="str-cell" id="${prefix}-c${i}">${str[i]===' '?'␣':escHtml(str[i])}</div><div class="str-idx">${i}</div></div>`;
   }
   if(asCharArr) c.innerHTML += `<div class="cell-wrap"><div class="str-cell" style="color:var(--text-muted);">\\0</div><div class="str-idx">${str.length}</div></div>`;
 }
@@ -332,17 +338,17 @@ async function runM2() {
   hl('m2-c3', 'active-yellow');
   const arr = [s1, s2, s3];
   for(let i=0; i<3; i++) {
-    t.innerHTML += `<div class="train-car" id="m2-tc${i}">${arr[i]}</div>`;
+    t.innerHTML += `<div class="train-car" id="m2-tc${i}">${escHtml(arr[i])}</div>`;
     await sleep(400);
   }
   
   hl('m2-c3', 'active-green');
-  document.getElementById('m2-tc0').innerHTML = s1+s2+s3;
+  document.getElementById('m2-tc0').textContent = s1+s2+s3;
   document.getElementById('m2-tc0').className = 'train-car merged';
   document.getElementById('m2-tc1').style.display = 'none';
   document.getElementById('m2-tc2').style.display = 'none';
   
-  out.innerHTML = `> Result: "<span style="color:var(--green);font-weight:bold;">${s1+s2+s3}</span>"<br>> Length: ${(s1+s2+s3).length}`;
+  out.innerHTML = `> Result: "<span style="color:var(--green);font-weight:bold;">${escHtml(s1+s2+s3)}</span>"<br>> Length: ${(s1+s2+s3).length}`;
   await sleep(1000); clr('m2-c', 3); disableBtn('btn-m2', false);
 }
 document.getElementById('m2-s1').addEventListener('input', runM2);
@@ -370,12 +376,12 @@ async function runM3(mode) {
     hl('m3-c1', 'active-yellow');
     let spIdx = text.indexOf(' ');
     res = spIdx === -1 ? text : text.substring(0, spIdx);
-    out.innerHTML = `> cin >> s;<br>> 讀取到空白停止。<br>> s = "<span style="color:var(--red);font-weight:bold;">${res}</span>"`;
+    out.innerHTML = `> cin >> s;<br>> 讀取到空白停止。<br>> s = "<span style="color:var(--red);font-weight:bold;">${escHtml(res)}</span>"`;
     hl('m3-c1', 'active-green');
   } else {
     hl('m3-c2', 'active-yellow');
     res = text;
-    out.innerHTML = `> getline(cin, s);<br>> 讀取整行直到遇到換行符號。<br>> s = "<span style="color:var(--green);font-weight:bold;">${res}</span>"`;
+    out.innerHTML = `> getline(cin, s);<br>> 讀取整行直到遇到換行符號。<br>> s = "<span style="color:var(--green);font-weight:bold;">${escHtml(res)}</span>"`;
     hl('m3-c2', 'active-green');
   }
   disableBtn('btn-m3-cin', false); disableBtn('btn-m3-get', false);
@@ -448,39 +454,46 @@ async function runM5() {
       document.getElementById(`m5-c${foundIdx+j}`).classList.remove('active');
       document.getElementById(`m5-c${foundIdx+j}`).classList.add('match');
     }
-    out.innerHTML = `> s.find("${target}")<br>> <span style="color:var(--green);font-weight:bold;">成功找到！起始 index = ${foundIdx}</span>`;
+    out.innerHTML = `> s.find("${escHtml(target)}")<br>> <span style="color:var(--green);font-weight:bold;">成功找到！起始 index = ${foundIdx}</span>`;
   } else {
     hl('m5-c1', 'active-red'); hl('m5-c2', 'active-blue'); hl('m5-c5', 'active-red');
     document.getElementById('w-m5-idx').textContent = 'N/A';
-    out.innerHTML = `> s.find("${target}")<br>> <span style="color:var(--red);font-weight:bold;">找不到！回傳 string::npos (極大值)</span>`;
+    out.innerHTML = `> s.find("${escHtml(target)}")<br>> <span style="color:var(--red);font-weight:bold;">找不到！回傳 string::npos (極大值)</span>`;
   }
   disableBtn('btn-m5', false);
 }
 
 // ── Module 6 ──
 let m6Str = "I love Bugs";
+function setM6Btns(dis) {
+  disableBtn('btn-m6-s', dis);
+  disableBtn('btn-m6-e', dis);
+  disableBtn('btn-m6-i', dis);
+  disableBtn('btn-m6-r', dis);
+}
 function initM6() { 
-  m6Str = "I love Bugs"; createCells('m6-cells', m6Str); clr('m6-c',3); 
+  m6Str = "I love Bugs"; createCells('m6-cells', m6Str); clr('m6-c', 4); 
   const out = document.getElementById('m6-out');
   out.innerHTML='— 選擇操作 —'; out.style.color='var(--text-muted)'; out.style.fontStyle='italic';
 }
 initM6();
 
 async function runM6(op) {
-  disableBtn('btn-m6-s', true); disableBtn('btn-m6-e', true); disableBtn('btn-m6-i', true);
-  clr('m6-c', 3);
+  setM6Btns(true);
+  clr('m6-c', 4);
   const out = document.getElementById('m6-out');
   out.textContent = ''; out.style.fontStyle = 'normal'; out.style.color = 'var(--text-main)';
   
   let pos = parseInt(document.getElementById('m6-pos').value);
   let len = parseInt(document.getElementById('m6-len').value);
   
-  if(pos < 0 || pos > m6Str.length) { 
+  if(isNaN(pos) || pos < 0 || pos > m6Str.length) { 
     out.innerHTML="<span style='color:var(--red);font-weight:bold;'>❌ pos 超出目前字串範圍！</span>"; 
     initM6(); 
-    disableBtn('btn-m6-s', false); disableBtn('btn-m6-e', false); disableBtn('btn-m6-i', false); 
+    setM6Btns(false); 
     return;
   }
+  if(isNaN(len) || len < 0) len = 0;
   
   document.querySelectorAll('.c-m6-p').forEach(e=>e.textContent=pos);
   document.querySelectorAll('.c-m6-l').forEach(e=>e.textContent=len);
@@ -494,7 +507,7 @@ async function runM6(op) {
     for(let i=pos; i<pos+safeLen; i++) document.getElementById(`m6-c${i}`).classList.add('active');
     await sleep(600);
     hl('m6-c1', 'active-green');
-    out.innerHTML = `> s.substr(${pos}, ${len})<br>> 回傳新字串: "<span style="color:var(--accent2);font-weight:bold;">${sub}</span>"<br>> 原字串不變。`;
+    out.innerHTML = `> s.substr(${pos}, ${len})<br>> 回傳新字串: "<span style="color:var(--accent2);font-weight:bold;">${escHtml(sub)}</span>"<br>> 原字串不變。`;
   } else if (op === 'erase') {
     hl('m6-c2', 'active-yellow');
     for(let i=pos; i<pos+safeLen; i++) {
@@ -505,7 +518,7 @@ async function runM6(op) {
     m6Str = m6Str.slice(0, pos) + m6Str.slice(pos + safeLen);
     createCells('m6-cells', m6Str);
     hl('m6-c2', 'active-red');
-    out.innerHTML = `> s.erase(${pos}, ${len})<br>> 原字串改變為: "<span style="color:var(--red);font-weight:bold;">${m6Str}</span>"`;
+    out.innerHTML = `> s.erase(${pos}, ${len})<br>> 原字串改變為: "<span style="color:var(--red);font-weight:bold;">${escHtml(m6Str)}</span>"`;
   } else if (op === 'insert') {
     hl('m6-c3', 'active-yellow');
     let ins = "Coding ";
@@ -514,7 +527,24 @@ async function runM6(op) {
     for(let i=pos; i<pos+ins.length; i++) document.getElementById(`m6-c${i}`).classList.add('match');
     await sleep(600);
     hl('m6-c3', 'active-green');
-    out.innerHTML = `> s.insert(${pos}, "${ins}")<br>> 原字串改變為: "<span style="color:var(--green);font-weight:bold;">${m6Str}</span>"`;
+    out.innerHTML = `> s.insert(${pos}, "${ins}")<br>> 原字串改變為: "<span style="color:var(--green);font-weight:bold;">${escHtml(m6Str)}</span>"`;
+  } else if (op === 'replace') {
+    hl('m6-c4', 'active-yellow');
+    const rep = document.getElementById('m6-rep').value;
+    document.getElementById('c-m6-rep').textContent = rep;
+    for(let i=pos; i<pos+safeLen; i++) {
+      document.getElementById(`m6-c${i}`).classList.add('error');
+      document.getElementById(`m6-c${i}`).classList.add('fade');
+    }
+    await sleep(600);
+    m6Str = m6Str.slice(0, pos) + rep + m6Str.slice(pos + safeLen);
+    createCells('m6-cells', m6Str);
+    for(let i=pos; i<pos+rep.length; i++) {
+      let el = document.getElementById(`m6-c${i}`);
+      if(el) el.classList.add('match');
+    }
+    hl('m6-c4', 'active-purple');
+    out.innerHTML = `> s.replace(${pos}, ${len}, "${escHtml(rep)}")<br>> 移除長度 ${safeLen} 並換成 "${escHtml(rep)}"，原字串改變為: "<span style="color:var(--accent-purple);font-weight:bold;">${escHtml(m6Str)}</span>"`;
   }
   
   setTimeout(()=> {
@@ -522,7 +552,7 @@ async function runM6(op) {
         let el = document.getElementById(`m6-c${i}`);
         if(el) { el.classList.remove('active'); el.classList.remove('match'); el.classList.remove('error'); el.classList.remove('fade'); }
     }
-    disableBtn('btn-m6-s', false); disableBtn('btn-m6-e', false); disableBtn('btn-m6-i', false);
+    setM6Btns(false);
   }, 1000);
 }
 </script>
