@@ -671,18 +671,19 @@
   }
 
   // --------------------------------------------------------------------------
-  // 5. 考場防複製保護（不影響 input / textarea / select 與互動元件）
+  // 5. 考場防複製保護（事件委派，涵蓋靜態與動態產生的程式碼區塊；不影響輸入框）
   // --------------------------------------------------------------------------
   function initAntiCopy() {
-    // 若該頁已有自己的 copyToast 與防複製機制，僅補強同步，不重複建立 toast
-    if (document.getElementById('copyToast')) return;
-
-    const toast = document.createElement('div');
-    toast.className = 'cpp-copy-toast';
-    toast.setAttribute('role', 'status');
-    toast.setAttribute('aria-live', 'polite');
-    toast.textContent = '🔒 上機考／自學保護：程式碼區塊不支援複製，請動手理解並自行撰寫喔！';
-    document.body.appendChild(toast);
+    let toast = document.getElementById('copyToast') || document.getElementById('cppCopyToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'cppCopyToast';
+      toast.className = 'cpp-copy-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.textContent = '🔒 上機考／自學保護：程式碼區塊不支援複製，請動手理解並自行撰寫喔！';
+      document.body.appendChild(toast);
+    }
 
     let timer = null;
     function showToast() {
@@ -694,36 +695,84 @@
     }
 
     function isEditable(el) {
-      if (!el) return false;
+      if (!el || el.nodeType !== 1) return false;
       const tag = el.tagName;
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
     }
 
-    // 保護所有程式碼區塊
-    const protectedSelector = '.cpp-no-copy, .no-copy, pre, code, .code-block, .code-box, .code-panel, .cpanel, .mini-code';
-    document.querySelectorAll(protectedSelector).forEach(function (el) {
-      ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach(function (evt) {
-        el.addEventListener(evt, function (e) {
-          if (isEditable(e.target)) return;
-          e.preventDefault();
-          showToast();
-        });
-      });
-    });
+    const PROTECTED_SELECTOR = [
+      '.cpp-no-copy', '.no-copy', 'pre', 'code',
+      '.code-block', '.code-block-protected', '.code-box', '.code-panel',
+      '.code-line', '.code-sm', '.inline-code', '.cheat-code', '.bool-cpp',
+      '.mono', '.cpanel', '.mini-code',
+      '.dbg-code-body', '.dbg-code-list', '.dbg-code-pane', '.debug-code-body',
+      '.ac-code-pre', '.sample-pre', '.solution-pre',
+      '.console', '.console-box', '.console-out', '.console-output',
+      '.expr', '.pg-expr', '.prec-expr', '.sc-expr'
+    ].join(', ');
 
-    // 在單元頁攔截常見複製/存檔快捷鍵（但放行搜尋 Ctrl+K 與輸入框操作）
-    if (!IS_INDEX_PAGE) {
-      document.addEventListener('keydown', function (e) {
-        if (isEditable(document.activeElement)) return;
-        const key = (e.key || '').toLowerCase();
-        const mod = e.ctrlKey || e.metaKey;
-        if (mod && key === 'k') return; // 放行速查搜尋
-        if ((mod && ['c', 'x', 'a', 'u', 's'].includes(key)) || e.key === 'F12') {
+    function isInsideProtected(node) {
+      let el = node && node.nodeType === 3 ? node.parentElement : node;
+      if (!el || typeof el.closest !== 'function') return false;
+      return !!el.closest(PROTECTED_SELECTOR);
+    }
+
+    function selectionTouchesProtected() {
+      const sel = window.getSelection ? window.getSelection() : null;
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
+      if (isInsideProtected(sel.anchorNode) || isInsideProtected(sel.focusNode)) return true;
+      const range = sel.getRangeAt(0);
+      const ancestor = range.commonAncestorContainer;
+      if (isInsideProtected(ancestor)) return true;
+      if (ancestor && ancestor.nodeType === 1 && ancestor.querySelector) {
+        const nodes = ancestor.querySelectorAll(PROTECTED_SELECTOR);
+        for (let i = 0; i < nodes.length; i++) {
+          if (sel.containsNode(nodes[i], true)) return true;
+        }
+      }
+      return false;
+    }
+
+    // 使用捕獲階段事件委派：動態生成的程式碼行也會 100% 受到保護
+    ['selectstart', 'contextmenu', 'dragstart'].forEach(function (evt) {
+      document.addEventListener(evt, function (e) {
+        if (isEditable(e.target)) return;
+        if (isInsideProtected(e.target)) {
           e.preventDefault();
           showToast();
         }
-      });
-    }
+      }, true);
+    });
+
+    ['copy', 'cut'].forEach(function (evt) {
+      document.addEventListener(evt, function (e) {
+        if (isEditable(e.target) || isEditable(document.activeElement)) return;
+        if (!IS_INDEX_PAGE || isInsideProtected(e.target) || selectionTouchesProtected()) {
+          e.preventDefault();
+          if (e.clipboardData) {
+            e.clipboardData.setData('text/plain', '');
+          }
+          showToast();
+        }
+      }, true);
+    });
+
+    // 攔截複製 / 檢視原始碼 / 另存新檔快捷鍵（放行 Ctrl+K 速查與輸入框編輯）
+    document.addEventListener('keydown', function (e) {
+      if (isEditable(document.activeElement)) return;
+      const key = (e.key || '').toLowerCase();
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && key === 'k') return;
+      if (
+        (mod && ['c', 'x', 'u', 's'].includes(key)) ||
+        (!IS_INDEX_PAGE && mod && key === 'a') ||
+        e.key === 'F12' ||
+        (mod && e.shiftKey && ['i', 'j', 'c'].includes(key))
+      ) {
+        e.preventDefault();
+        showToast();
+      }
+    }, true);
   }
 
   function escapeHtml(str) {

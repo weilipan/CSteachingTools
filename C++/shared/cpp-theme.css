@@ -554,19 +554,67 @@ dialog.cpp-search-dialog::backdrop {
 }
 
 /* ==========================================================================
-   考場防複製保護與 Toast 提示
+   考場防複製保護與 Toast 提示（涵蓋所有靜態與動態產生的程式碼區塊）
    ========================================================================== */
 .cpp-no-copy,
+.cpp-no-copy *,
 .no-copy,
+.no-copy *,
 pre,
+pre *,
 code,
+code *,
 .code-block,
+.code-block *,
+.code-block-protected,
+.code-block-protected *,
 .code-box,
+.code-box *,
 .code-panel,
-.cpanel {
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
+.code-panel *,
+.code-line,
+.code-sm,
+.inline-code,
+.cheat-code,
+.bool-cpp,
+.bool-cpp *,
+.mono,
+.cpanel,
+.cpanel *,
+.mini-code,
+.mini-code *,
+.dbg-code-body,
+.dbg-code-body *,
+.dbg-code-list,
+.dbg-code-list *,
+.dbg-code-pane,
+.dbg-code-pane *,
+.debug-code-body,
+.debug-code-body *,
+.ac-code-pre,
+.sample-pre,
+.solution-pre,
+.console,
+.console-box,
+.console-out,
+.console-output,
+.expr,
+.pg-expr,
+.prec-expr,
+.sc-expr {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+/* 確保所有互動輸入框與搜尋列永遠可正常選取與輸入 */
+input,
+textarea,
+select {
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
 
 .cpp-copy-toast {

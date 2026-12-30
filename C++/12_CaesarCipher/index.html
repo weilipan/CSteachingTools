@@ -430,7 +430,6 @@
                     </div>
                     <!-- Right: Code -->
                     <div class="code-panel">
-                        <button class="copy-btn" id="m7-copy">📋 複製</button>
                         <pre id="m7-code"><span class="inc">#include</span> <span class="str">&lt;iostream&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;string&gt;</span>
 <span class="inc">#include</span> <span class="str">&lt;cctype&gt;</span>
@@ -933,17 +932,6 @@ string <span class="fn">caesar</span>(string text, <span class="kw">int</span> k
 
             document.getElementById('m7-btn-enc').addEventListener('click', () => process('enc'));
             document.getElementById('m7-btn-dec').addEventListener('click', () => process('dec'));
-
-            copyBtn.addEventListener('click', () => {
-                const raw = code.innerText;
-                navigator.clipboard.writeText(raw).then(() => {
-                    copyBtn.textContent = '✅ 已複製';
-                    setTimeout(() => { copyBtn.textContent = '📋 複製'; }, 2000);
-                }).catch(() => {
-                    copyBtn.textContent = '❌ 失敗';
-                    setTimeout(() => { copyBtn.textContent = '📋 複製'; }, 2000);
-                });
-            });
         })();
     </script>
 </body>

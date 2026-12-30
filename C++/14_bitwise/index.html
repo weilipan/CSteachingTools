@@ -390,10 +390,9 @@
   <!-- ===================== Card 4：C++ 程式碼 ===================== -->
   <section class="card" id="code">
     <h2 class="section-title">⌨️ C++ 程式碼即時對照</h2>
-    <p>你在上面動的每一下，這裡都會自動寫成 C++ 程式。有變動的那一行會閃一下，按「複製」就能直接貼到編譯器上跑跑看。</p>
+    <p>你在上面動的每一下，這裡都會自動寫成 C++ 程式。有變動的那一行會閃一下，方便對照語法自行練習撰寫。</p>
     <div class="code-toolbar">
       <span class="type-badge" id="typeBadge">unsigned char</span>
-      <button class="neon-btn" id="btnCopy" type="button" style="color:var(--text-main); border-color:var(--border-color);">📋 複製程式碼</button>
     </div>
     <div class="code-block" id="codeBlock" aria-label="C++ 程式碼"></div>
     <div class="console-output" id="codeConsole"></div>
@@ -855,28 +854,6 @@ function renderCode() {
     warn.classList.add('hidden');
   }
 }
-function copyCode() {
-  const text = prevCodeTexts.join('\n');
-  const done = () => {
-    $('btnCopy').textContent = '✅ 已複製！';
-    setTimeout(() => { $('btnCopy').textContent = '📋 複製程式碼'; }, 1500);
-  };
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
-  } else {
-    fallbackCopy(text, done);
-  }
-}
-function fallbackCopy(text, done) {
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.style.position = 'fixed';
-  ta.style.opacity = '0';
-  document.body.append(ta);
-  ta.select();
-  try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
-  ta.remove();
-}
 
 function renderIntro() {
   renderPanel(pIntro, state.introRaw, false);
@@ -1130,8 +1107,6 @@ $('btnToSigned').addEventListener('click', () => { setMode('signed');$('twosHint
 document.querySelectorAll('.op-tab').forEach(btn => btn.addEventListener('click', () => setOp(btn.dataset.op)));
 $('shiftRange').addEventListener('input', e => setShift(e.target.value, false));$('shiftRange').addEventListener('change', e => setShift(e.target.value, true));
 $('shiftNum').addEventListener('change', e => setShift(e.target.value, true));$('btnPlayOps').addEventListener('click', () => (isShiftOp() ? playOpsShift() : playCompare()));
-
-$('btnCopy').addEventListener('click', copyCode);
 
 bindDecInput($('oeInput'), $('oeHint'), () => state.oeRaw, raw => { state.oeRaw = raw; renderOE(); });$('btnOE').addEventListener('click', playGuards);
 
