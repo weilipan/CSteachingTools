@@ -6,19 +6,13 @@
   <title>C++ while 迴圈 (While Loop) 互動式教學</title>
   <meta name="description" content="學習 C++ while 迴圈、無窮迴圈陷阱、do-while 與 break/continue 流程控制。"/>
   
-  <!-- 共同版型不可刪除 -->
-  <link rel="stylesheet" href="../../theme.css">
-  <script src="../../layout.js" defer></script>
+  <!-- 共用雙主題與導覽 -->
+  <link rel="stylesheet" href="../shared/cpp-theme.css">
+  <script src="../shared/cpp-nav.js" defer></script>
 
   <style>
-    /* ── 淺色系版型變數 ── */
+    /* ── 雙主題相容變數 ── */
     :root {
-      --surface: #f1f5f9;
-      --code-bg: #f8fafc;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border-color: #e2e8f0;
-      --accent-color: #3b82f6;
       --accent2: #0284c7;
       --accent3: #4338ca;
       --green: #10b981;
@@ -26,8 +20,8 @@
       --yellow: #f59e0b;
     }
     
-    body { padding: 40px 20px; background-color: var(--surface); color: var(--text-main); font-family: sans-serif; }
-    .container { max-width: 900px; margin: 0 auto; }
+    body { padding: 0; background-color: var(--bg-page); color: var(--text-main); font-family: var(--font-sans); }
+    .container { max-width: 960px; margin: 0 auto; }
     
     .section-title { 
       font-size: 2.2rem; margin-bottom: 10px; text-align: center;
@@ -36,8 +30,8 @@
     }
     
     .card {
-      background: #ffffff; border-radius: 12px; padding: 24px; margin-bottom: 30px;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      background: var(--bg-card); border-radius: 12px; padding: 24px; margin-bottom: 30px;
+      box-shadow: var(--shadow-sm);
     }
     .card h2 { margin-top: 0; color: var(--text-main); border-bottom: 2px solid var(--border-color); padding-bottom: 10px; font-size: 1.5rem; }
     

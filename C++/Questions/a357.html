@@ -1,0 +1,3100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>a357. 深海探測器的資料解壓縮 — 互動式解題教學</title>
+      <link rel="stylesheet" href="../shared/cpp-theme.css" />
+  <script src="../shared/cpp-nav.js" defer></script>
+  <style>
+        /* =========================================================
+           語意化主題變數：預設高對比深藍灰暗色主題 & 投影友善亮色主題
+           ========================================================= */
+        :root {
+            --bg-body: #0b1120;
+            --bg-surface: #111827;
+            --bg-card: #162033;
+            --bg-elevated: #1e293b;
+            --bg-code: #0d1526;
+            --bg-nav: rgba(11, 17, 32, 0.92);
+
+            --border-subtle: #26354d;
+            --border-strong: #3b5274;
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --accent-primary: #38bdf8;
+            --accent-primary-bg: rgba(56, 189, 248, 0.14);
+            --accent-secondary: #818cf8;
+            --accent-secondary-bg: rgba(129, 140, 248, 0.16);
+
+            --success: #34d399;
+            --success-bg: rgba(52, 211, 153, 0.14);
+            --success-border: rgba(52, 211, 153, 0.45);
+
+            --danger: #f87171;
+            --danger-bg: rgba(248, 113, 113, 0.14);
+            --danger-border: rgba(248, 113, 113, 0.45);
+
+            --warning: #fbbf24;
+            --warning-bg: rgba(251, 191, 36, 0.14);
+            --warning-border: rgba(251, 191, 36, 0.45);
+
+            /* 除錯器高亮與變數閃爍 */
+            --dbg-active-bg: rgba(56, 189, 248, 0.22);
+            --dbg-active-border: #38bdf8;
+            --cell-letter-bg: rgba(129, 140, 248, 0.2);
+            --cell-letter-border: #818cf8;
+            --cell-digit-bg: rgba(52, 211, 153, 0.18);
+            --cell-digit-border: #34d399;
+            --cell-active-shadow: 0 0 0 2px #fbbf24, 0 4px 12px rgba(251, 191, 36, 0.35);
+
+            /* 語法高亮（暗色高對比） */
+            --tok-kw: #c084fc;
+            --tok-type: #38bdf8;
+            --tok-str: #34d399;
+            --tok-num: #fbbf24;
+            --tok-cm: #7dd3fc;
+            --tok-fn: #60a5fa;
+            --tok-prep: #f472b6;
+
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+
+            --font-sans: system-ui, -apple-system, "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-card: #ffffff;
+            --bg-elevated: #f8fafc;
+            --bg-code: #f8fafc;
+            --bg-nav: rgba(255, 255, 255, 0.94);
+
+            --border-subtle: #cbd5e1;
+            --border-strong: #94a3b8;
+
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #475569;
+
+            --accent-primary: #0284c7;
+            --accent-primary-bg: rgba(2, 132, 199, 0.1);
+            --accent-secondary: #4f46e5;
+            --accent-secondary-bg: rgba(79, 70, 229, 0.1);
+
+            --success: #059669;
+            --success-bg: rgba(5, 150, 105, 0.1);
+            --success-border: rgba(5, 150, 105, 0.45);
+
+            --danger: #dc2626;
+            --danger-bg: rgba(220, 38, 38, 0.1);
+            --danger-border: rgba(220, 38, 38, 0.45);
+
+            --warning: #b45309;
+            --warning-bg: rgba(217, 119, 6, 0.12);
+            --warning-border: rgba(217, 119, 6, 0.45);
+
+            --dbg-active-bg: rgba(2, 132, 199, 0.16);
+            --dbg-active-border: #0284c7;
+            --cell-letter-bg: rgba(79, 70, 229, 0.12);
+            --cell-letter-border: #4f46e5;
+            --cell-digit-bg: rgba(5, 150, 105, 0.12);
+            --cell-digit-border: #059669;
+            --cell-active-shadow: 0 0 0 2px #d97706, 0 4px 10px rgba(217, 119, 6, 0.25);
+
+            /* 語法高亮（亮色投影高對比） */
+            --tok-kw: #7e22ce;
+            --tok-type: #0369a1;
+            --tok-str: #047857;
+            --tok-num: #b45309;
+            --tok-cm: #475569;
+            --tok-fn: #1d4ed8;
+            --tok-prep: #be185d;
+
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.1);
+        }
+
+        /* =========================================================
+           全域基礎樣式
+           ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.65;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* 導覽列 */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-nav);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .brand-badge {
+            background: var(--accent-primary-bg);
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .nav-links a:hover {
+            background: var(--accent-primary-bg);
+            color: var(--accent-primary);
+        }
+
+        .theme-btn {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.12s, border-color 0.15s, background-color 0.15s;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary-bg);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 28px 20px 60px;
+        }
+
+        /* Hero 標題區 */
+        .hero {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--accent-primary-bg);
+            color: var(--accent-primary);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        .tag.sdg {
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: var(--success-border);
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: clamp(1.5rem, 3vw, 2.15rem);
+            line-height: 1.3;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* 區塊標題 */
+        .section {
+            margin-bottom: 44px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-subtle);
+        }
+
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--accent-primary);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        /* 卡片與格線 */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card h3 {
+            margin: 0 0 10px;
+            font-size: 1.08rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card p, .card li {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .card ul {
+            margin: 8px 0 0;
+            padding-left: 20px;
+        }
+
+        /* 行內程式碼（防複製） */
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.9em;
+            background: var(--bg-elevated);
+            color: var(--accent-primary);
+            padding: 2px 6px;
+            border-radius: 5px;
+            border: 1px solid var(--border-subtle);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* 範例測資區塊 */
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .sample-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .sample-box-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .sample-io {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .sample-io pre {
+            margin: 0;
+            padding: 10px;
+            background: var(--bg-code);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            overflow-x: auto;
+        }
+
+        /* =========================================================
+           WA vs AC 痛點對照區
+           ========================================================= */
+        .compare-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .compare-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .toggle-group {
+            display: inline-flex;
+            background: var(--bg-code);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            gap: 4px;
+        }
+
+        .toggle-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .toggle-btn.active-wa {
+            background: var(--danger-bg);
+            color: var(--danger);
+            box-shadow: inset 0 0 0 1px var(--danger-border);
+        }
+
+        .toggle-btn.active-ac {
+            background: var(--success-bg);
+            color: var(--success);
+            box-shadow: inset 0 0 0 1px var(--success-border);
+        }
+
+        .protect-badge {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--warning);
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .compare-body {
+            padding: 18px;
+        }
+
+        .code-block-protected {
+            background: var(--bg-code);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            overflow-x: auto;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .code-block-protected pre {
+            margin: 0;
+            padding: 16px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.65;
+            white-space: pre;
+            tab-size: 4;
+            color: var(--text-primary);
+        }
+
+        .code-block-protected code {
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: inherit;
+            font-size: inherit;
+        }
+
+        .code-line-hl-wa {
+            display: block;
+            background: var(--danger-bg);
+            border-left: 4px solid var(--danger);
+            margin: 0 -16px;
+            padding: 0 16px 0 12px;
+        }
+
+        .code-line-hl-ac {
+            display: block;
+            background: var(--success-bg);
+            border-left: 4px solid var(--success);
+            margin: 0 -16px;
+            padding: 0 16px 0 12px;
+        }
+
+        .explain-callout {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 0.94rem;
+        }
+
+        .explain-callout.wa {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--text-primary);
+        }
+
+        .explain-callout.ac {
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--text-primary);
+        }
+
+        /* 語法高亮 Token */
+        .tok-kw { color: var(--tok-kw); font-weight: 700; }
+        .tok-type { color: var(--tok-type); font-weight: 600; }
+        .tok-str { color: var(--tok-str); }
+        .tok-num { color: var(--tok-num); }
+        .tok-cm { color: var(--tok-cm); font-style: italic; }
+        .tok-fn { color: var(--tok-fn); }
+        .tok-prep { color: var(--tok-prep); font-weight: 600; }
+
+        /* =========================================================
+           Section 2: 單步除錯實驗室
+           ========================================================= */
+        .debugger-shell {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .dbg-top-bar {
+            padding: 16px 20px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .dbg-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            border: 1px solid var(--border-strong);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary-bg);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn.active {
+            background: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
+        .btn.primary {
+            background: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
+        .btn.primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .custom-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .custom-input {
+            background: var(--bg-code);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            width: 170px;
+        }
+
+        .custom-input:focus {
+            outline: 2px solid var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .input-error {
+            color: var(--danger);
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .speed-select {
+            background: var(--bg-code);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .step-badge {
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: var(--accent-secondary-bg);
+            color: var(--accent-secondary);
+            border: 1px solid rgba(129, 140, 248, 0.35);
+        }
+
+        .dbg-main {
+            display: grid;
+            grid-template-columns: minmax(320px, 1.05fr) minmax(320px, 1fr);
+            gap: 0;
+        }
+
+        @media (max-width: 900px) {
+            .dbg-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dbg-code-pane {
+            background: var(--bg-code);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 900px) {
+            .dbg-code-pane {
+                border-right: none;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+        }
+
+        .pane-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .dbg-code-list {
+            padding: 12px 0;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            line-height: 1.7;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .dbg-line {
+            display: flex;
+            padding: 1px 14px 1px 0;
+            border-left: 4px solid transparent;
+            white-space: pre;
+        }
+
+        .dbg-line.active {
+            background: var(--dbg-active-bg);
+            border-left-color: var(--dbg-active-border);
+        }
+
+        .dbg-ln {
+            width: 38px;
+            text-align: right;
+            padding-right: 12px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            font-size: 0.8rem;
+        }
+
+        .dbg-line.active .dbg-ln {
+            color: var(--accent-primary);
+            font-weight: 800;
+        }
+
+        .dbg-visual-pane {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: var(--bg-card);
+        }
+
+        .sub-title {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin: 0 0 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* 字串陣列視覺化 */
+        .array-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 26px 6px 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            min-height: 92px;
+            align-items: center;
+        }
+
+        .char-cell {
+            position: relative;
+            min-width: 44px;
+            height: 52px;
+            border-radius: 10px;
+            border: 2px solid var(--border-strong);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .char-cell.is-letter {
+            background: var(--cell-letter-bg);
+            border-color: var(--cell-letter-border);
+        }
+
+        .char-cell.is-digit {
+            background: var(--cell-digit-bg);
+            border-color: var(--cell-digit-border);
+        }
+
+        .char-cell.is-eof {
+            background: var(--bg-code);
+            border-style: dashed;
+            border-color: var(--text-muted);
+            color: var(--text-muted);
+        }
+
+        .char-cell.is-active {
+            transform: translateY(-3px);
+            box-shadow: var(--cell-active-shadow);
+        }
+
+        .char-val {
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .char-idx {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .ptr-badge {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--warning);
+            color: #0f172a;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        /* 變數狀態卡 */
+        .var-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 10px;
+        }
+
+        .var-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .var-card.flash {
+            animation: varFlash 0.55s ease;
+        }
+
+        @keyframes varFlash {
+            0% { background: var(--warning-bg); border-color: var(--warning); }
+            100% { background: var(--bg-elevated); border-color: var(--border-subtle); }
+        }
+
+        .var-name {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .var-val {
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        /* 條件判斷與白話解說 */
+        .cond-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .cond-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .cond-chip {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .cond-chip.t {
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: var(--success-border);
+        }
+
+        .cond-chip.f {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: var(--danger-border);
+        }
+
+        .cond-chip.n {
+            background: var(--bg-code);
+            color: var(--text-secondary);
+        }
+
+        .step-desc {
+            margin: 0;
+            font-size: 0.93rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* 模擬終端機 */
+        .terminal-box {
+            background: #090d16;
+            color: #34d399;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            min-height: 54px;
+            word-break: break-all;
+        }
+
+        .terminal-prompt {
+            color: #64748b;
+            margin-right: 6px;
+        }
+
+        /* =========================================================
+           Section 3 (新增): string(num, ch) 語法小教室
+           ========================================================= */
+        .pg-shell {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            margin-top: 20px;
+            margin-bottom: 22px;
+        }
+
+        .pg-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .pg-inputs {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pg-field {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .pg-input-num {
+            width: 72px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-code);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .pg-input-ch {
+            width: 56px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-code);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .pg-body {
+            padding: 18px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .pg-expr {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 800;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--bg-code);
+            border: 1px solid var(--border-subtle);
+            color: var(--accent-primary);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .pg-result-box {
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+        }
+
+        .pg-result-box.ok {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+        }
+
+        .pg-result-box.warn {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+        }
+
+        .pg-output-str {
+            font-family: var(--font-mono);
+            font-size: 0.96rem;
+            font-weight: 700;
+            word-break: break-all;
+            margin: 6px 0 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--bg-code);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .rule-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-top: 4px solid var(--warning);
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .rule-card h4 {
+            margin: 0 0 8px;
+            font-size: 0.98rem;
+            color: var(--warning);
+        }
+
+        .rule-card p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* =========================================================
+           Section 4 (新增): stringstream 讀取機制游標模擬器
+           ========================================================= */
+        .ss-status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .ss-badge {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-code);
+            color: var(--text-muted);
+        }
+
+        .ss-badge.ok {
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: var(--success-border);
+        }
+
+        .ss-badge.err {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: var(--danger-border);
+        }
+
+        .ss-badge.warn {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border-color: var(--warning-border);
+        }
+
+        .char-cell.ss-consumed {
+            opacity: 0.35;
+            border-style: dashed;
+        }
+
+        .char-cell.ss-token {
+            background: var(--success-bg);
+            border-color: var(--success);
+            transform: translateY(-2px);
+        }
+
+        .char-cell.ss-peek {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+            box-shadow: 0 0 0 2px var(--danger);
+        }
+
+        .peek-badge {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--danger);
+            color: #ffffff;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           Section 5: 多元完整解答與比較表
+           ========================================================= */
+        .tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tab-btn {
+            border: 1px solid var(--border-strong);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
+        .solution-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .solution-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 18px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 620px;
+        }
+
+        th, td {
+            padding: 13px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.92rem;
+        }
+
+        th {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-weight: 800;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* =========================================================
+           Section 4: 常見地雷清單
+           ========================================================= */
+        .pitfall-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-left: 5px solid var(--danger);
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pitfall-card h3 {
+            margin: 0 0 8px;
+            font-size: 1.02rem;
+            color: var(--danger);
+        }
+
+        .pitfall-fix {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        /* =========================================================
+           Section 5: 互動隨堂測驗
+           ========================================================= */
+        .quiz-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .quiz-q {
+            font-weight: 800;
+            font-size: 1.02rem;
+            margin: 0 0 14px;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .quiz-opt {
+            text-align: left;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .quiz-opt:hover:not(:disabled) {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary-bg);
+        }
+
+        .quiz-opt.correct {
+            background: var(--success-bg);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .quiz-opt.wrong {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .quiz-feedback {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            display: none;
+        }
+
+        .quiz-feedback.show {
+            display: block;
+        }
+
+        .quiz-feedback.ok {
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+        }
+
+        .quiz-feedback.err {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+        }
+
+        .quiz-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px 20px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            font-weight: 800;
+        }
+
+        /* =========================================================
+           Toast 防複製提示 & 頁尾
+           ========================================================= */
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 999;
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 2px solid var(--warning);
+            padding: 12px 18px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: none;
+            max-width: 340px;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            padding: 26px 20px;
+            border-top: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部導覽列 -->
+    <header class="top-nav">
+        <div class="nav-inner">
+            <a href="#top" class="nav-brand">
+                <span class="brand-badge">a357</span>
+                <span>深海探測器的資料解壓縮</span>
+            </a>
+            <nav class="nav-links" aria-label="章節快速導覽">
+                <a href="#sec-breakdown">題目拆解</a>
+                <a href="#sec-debugger">單步除錯</a>
+                <a href="#sec-string-ctor">string(num,ch)</a>
+                <a href="#sec-stringstream">stringstream</a>
+                <a href="#sec-solutions">多元解答</a>
+                <a href="#sec-pitfalls">地雷與測驗</a>
+            </nav>
+            <button id="themeToggle" class="theme-btn" type="button" aria-label="切換深淺色主題">
+                ☀️ 亮色模式
+            </button>
+        </div>
+    </header>
+
+    <main id="top" class="container">
+        <!-- Hero 區 -->
+        <section class="hero">
+            <div class="hero-meta">
+                <span class="tag sdg">SDG 14 保育海洋生態</span>
+                <span class="tag">中階</span>
+                <span class="tag">字串處理</span>
+                <span class="tag">數字解析</span>
+                <span class="tag">解壓縮 (RLE)</span>
+            </div>
+            <h1>a357. 深海探測器的資料解壓縮</h1>
+            <p>
+                聯合國海洋研究計畫發射深海探測器至馬里亞納海溝。為節省珍貴的深海通訊頻寬，回傳的地質資料採用
+                <strong>行程長度編碼 (Run-Length Encoding, RLE)</strong>：每個英文字母後方緊接一個正整數，代表該字母連續出現的次數。
+                請撰寫程式將壓縮字串完整還原！
+            </p>
+        </section>
+
+        <!-- Section 1: 題目拆解與痛點對照 -->
+        <section id="sec-breakdown" class="section">
+            <div class="section-header">
+                <span class="section-num">1</span>
+                <h2 class="section-title">題目拆解與痛點對照（WA vs AC）</h2>
+            </div>
+
+            <div class="grid-3">
+                <div class="card">
+                    <h3>🌊 編碼規則</h3>
+                    <p>格式保證完全合法，必為「<strong>1 個英文字母 (A–Z, a–z)</strong> ＋ <strong>1 個正整數 (1～1000)</strong>」交錯循環。</p>
+                    <p>例如：<code>A12b3C1</code> → <code>AAAAAAAAAAAAbbbC</code>。</p>
+                </div>
+                <div class="card">
+                    <h3>📥 輸入與輸出限制</h3>
+                    <ul>
+                        <li>多行輸入直到 <strong>EOF</strong>（最多 50 行）。</li>
+                        <li>每行長度 <code>1 &lt;= |S| &lt;= 1000</code>，無空白。</li>
+                        <li>每組數字介於 <code>1</code> 到 <code>1000</code>，需保留大小寫。</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🎯 核心演算法挑戰</h3>
+                    <ul>
+                        <li><strong>多位數整數解析</strong>：數字可能是 1 位、2 位、3 位甚至 4 位數（如 <code>1000</code>）。</li>
+                        <li><strong>EOF 多筆讀取</strong>：使用 <code>while (cin &gt;&gt; s)</code> 直到檔案結束。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 範例輸入輸出 -->
+            <div class="sample-grid">
+                <div class="sample-box">
+                    <div class="sample-box-title">範例測資 #1</div>
+                    <div class="sample-io">
+                        <pre>A12b3C1
+Z5
+a10</pre>
+                        <pre>AAAAAAAAAAAAbbbC
+ZZZZZ
+aaaaaaaaaa</pre>
+                    </div>
+                </div>
+                <div class="sample-box">
+                    <div class="sample-box-title">範例測資 #2</div>
+                    <div class="sample-io">
+                        <pre>X1Y2Z3
+x11</pre>
+                        <pre>XYYZZZ
+xxxxxxxxxxx</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WA vs AC 互動切換 -->
+            <div class="compare-panel">
+                <div class="compare-toolbar">
+                    <div class="toggle-group" role="tablist">
+                        <button id="btnShowWA" class="toggle-btn active-wa" type="button">❌ 常見錯誤寫法 (WA)</button>
+                        <button id="btnShowAC" class="toggle-btn" type="button">✅ 正確寫法 (AC)</button>
+                    </div>
+                    <span class="protect-badge">🔒 防複製保護・請親手實作</span>
+                </div>
+                <div class="compare-body">
+                    <div id="compareCodeBox" class="code-block-protected"></div>
+                    <div id="compareExplain" class="explain-callout wa"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: 核心程式單步除錯實驗室 -->
+        <section id="sec-debugger" class="section">
+            <div class="section-header">
+                <span class="section-num">2</span>
+                <h2 class="section-title">核心程式單步除錯實驗室</h2>
+            </div>
+
+            <div class="debugger-shell">
+                <div class="dbg-top-bar">
+                    <!-- 解法切換 & 預設測資 -->
+                    <div class="dbg-row">
+                        <div class="btn-group">
+                            <span style="font-size:0.86rem;font-weight:800;color:var(--text-muted);">切換解法：</span>
+                            <button id="dbgModeA" class="btn active" type="button">解法 A：索引走訪 (while)</button>
+                            <button id="dbgModeB" class="btn" type="button">解法 B：stringstream 串流</button>
+                        </div>
+                        <div class="btn-group">
+                            <span style="font-size:0.86rem;font-weight:800;color:var(--text-muted);">預設測資：</span>
+                            <button class="btn preset-btn active" data-case="A12b3C1" type="button">A12b3C1</button>
+                            <button class="btn preset-btn" data-case="Z5" type="button">Z5</button>
+                            <button class="btn preset-btn" data-case="a10" type="button">a10</button>
+                            <button class="btn preset-btn" data-case="X1Y2Z3" type="button">X1Y2Z3</button>
+                            <button class="btn preset-btn" data-case="M100k2" type="button">M100k2</button>
+                        </div>
+                    </div>
+
+                    <!-- 自訂輸入 & 播放控制 -->
+                    <div class="dbg-row">
+                        <div class="custom-input-wrap">
+                            <label for="customCaseInput" style="font-size:0.86rem;font-weight:800;color:var(--text-muted);">自訂測資：</label>
+                            <input id="customCaseInput" class="custom-input" type="text" placeholder="例如 K4m12" maxlength="30" autocomplete="off">
+                            <button id="btnLoadCustom" class="btn primary" type="button">載入測資</button>
+                            <span id="customInputError" class="input-error" aria-live="polite"></span>
+                        </div>
+
+                        <div class="btn-group">
+                            <button id="btnReset" class="btn" type="button">⏮ 重設</button>
+                            <button id="btnPrev" class="btn" type="button">◀ 上一步</button>
+                            <button id="btnNext" class="btn primary" type="button">下一步 ▶</button>
+                            <button id="btnPlay" class="btn" type="button">▶ 自動播放</button>
+                            <select id="speedSelect" class="speed-select" aria-label="播放速度">
+                                <option value="1200">慢速</option>
+                                <option value="700" selected>正常</option>
+                                <option value="300">快速</option>
+                            </select>
+                            <span id="stepCounter" class="step-badge">步驟 1 / 1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 除錯器左右雙欄 -->
+                <div class="dbg-main">
+                    <!-- 左欄：核心程式碼 -->
+                    <div class="dbg-code-pane">
+                        <div class="pane-header">
+                            <span id="dbgCodeTitle">C++ 核心程式（解法 A：索引走訪）</span>
+                            <span class="protect-badge">🔒 防複製保護・請親手實作</span>
+                        </div>
+                        <div id="dbgCodeLines" class="dbg-code-list"></div>
+                    </div>
+
+                    <!-- 右欄：同步視覺化 -->
+                    <div class="dbg-visual-pane">
+                        <div>
+                            <div class="sub-title">
+                                <span>字串陣列視覺化 (String Cell Array)</span>
+                                <span style="font-size:0.78rem;">紫＝字母 ｜ 綠＝數字</span>
+                            </div>
+                            <div id="arrayStrip" class="array-strip"></div>
+                        </div>
+
+                        <div>
+                            <div class="sub-title"><span>變數狀態卡 (Live Variables)</span></div>
+                            <div id="varGrid" class="var-grid"></div>
+                        </div>
+
+                        <div>
+                            <div class="sub-title"><span>條件判斷拆解與白話解說</span></div>
+                            <div class="cond-box">
+                                <div id="condChips" class="cond-chips"></div>
+                                <p id="stepDesc" class="step-desc"></p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="sub-title"><span>模擬終端機輸出 (cout / stdout)</span></div>
+                            <div class="terminal-box">
+                                <span class="terminal-prompt">&gt;</span><span id="termOutput"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p style="margin:10px 0 0;font-size:0.84rem;color:var(--text-muted);">
+                💡 提示：可使用鍵盤 <strong>←</strong> 與 <strong>→</strong> 方向鍵快速單步追蹤（焦點在輸入框時自動停用）。
+            </p>
+        </section>
+
+        <!-- Section 3 (新增): C++ 語法小教室：string(num, ch) 深度解析 -->
+        <section id="sec-string-ctor" class="section">
+            <div class="section-header">
+                <span class="section-num">3</span>
+                <h2 class="section-title">C++ 語法小教室：<code>string(num, ch)</code> 深度解析</h2>
+            </div>
+
+            <div class="card" style="margin-bottom:18px;">
+                <h3>✨ 什麼是填充建構子（Fill Constructor）？</h3>
+                <p>
+                    在 C++ 標準函式庫中，<code>std::string</code> 內建了一個極為實用的建構子：
+                    <code>string(size_t n, char c)</code>。它會<strong>一次配置好長度為 <code>n</code> 的記憶體空間，並全部填滿字元 <code>c</code></strong>。
+                    因此在本題中，只需一行 <code>cout &lt;&lt; string(num, ch);</code>，就能取代傳統的 <code>for</code> 迴圈，既簡潔又高效率！
+                </p>
+            </div>
+
+            <!-- 三種寫法對照 -->
+            <div class="grid-3">
+                <div class="card">
+                    <h3>🐢 寫法 1：傳統 for 迴圈</h3>
+                    <div class="code-block-protected" style="margin-top:8px;">
+                        <pre><code id="ctorCmp1"></code></pre>
+                    </div>
+                    <p style="margin-top:8px;font-size:0.88rem;">最直觀、初學者最熟悉，但多寫了 3 行迴圈。</p>
+                </div>
+                <div class="card" style="border-color:var(--success-border);">
+                    <h3>🚀 寫法 2：<code>string(num, ch)</code></h3>
+                    <div class="code-block-protected" style="margin-top:8px;">
+                        <pre><code id="ctorCmp2"></code></pre>
+                    </div>
+                    <p style="margin-top:8px;font-size:0.88rem;"><strong>本題推薦！</strong>一行完成，一次配置記憶體直接輸出。</p>
+                </div>
+                <div class="card">
+                    <h3>⚡ 寫法 3：<code>ans.append(num, ch)</code></h3>
+                    <div class="code-block-protected" style="margin-top:8px;">
+                        <pre><code id="ctorCmp3"></code></pre>
+                    </div>
+                    <p style="margin-top:8px;font-size:0.88rem;">若需先存進結果字串再處理，用 <code>append</code> 可省去建立暫時物件。</p>
+                </div>
+            </div>
+
+            <!-- 互動實驗室 -->
+            <div class="pg-shell">
+                <div class="pg-toolbar">
+                    <div class="pg-inputs">
+                        <label class="pg-field">
+                            次數 <code>num</code> (1~50):
+                            <input id="pgNumInput" class="pg-input-num" type="number" min="1" max="50" value="5">
+                        </label>
+                        <label class="pg-field">
+                            字元 <code>ch</code>:
+                            <input id="pgChInput" class="pg-input-ch" type="text" maxlength="1" value="A">
+                        </label>
+                    </div>
+                    <div class="btn-group">
+                        <button id="pgModeOk" class="btn active" type="button">✅ 正確：string(num, ch)</button>
+                        <button id="pgModeRev" class="btn" type="button">⚠️ 陷阱：string(ch, num)</button>
+                        <button id="pgModeBrace" class="btn" type="button">⚠️ 陷阱：string{num, ch}</button>
+                    </div>
+                </div>
+                <div class="pg-body">
+                    <div id="pgExpr" class="pg-expr"></div>
+                    <div id="pgResultBox" class="pg-result-box ok">
+                        <div id="pgMeta" style="font-weight:800;font-size:0.92rem;"></div>
+                        <div id="pgOutputStr" class="pg-output-str"></div>
+                        <p id="pgExplain" style="margin:0;font-size:0.9rem;color:var(--text-secondary);"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三大避坑守則 -->
+            <div class="grid-3">
+                <div class="rule-card">
+                    <h4>⚠️ 守則 1：順序絕對不能反！</h4>
+                    <p>必須是<strong>「整數次數在前，字元在後」</strong>。若寫反成 <code>string('A', 5)</code>，C++ 會編譯通過但把 <code>'A'</code> 隱式轉成 ASCII 碼 <code>65</code>，產出 65 個不可見控制字元 <code>'\x05'</code>！</p>
+                </div>
+                <div class="rule-card">
+                    <h4>⚠️ 守則 2：必須用單引號 char</h4>
+                    <p>第二個參數型別為 <code>char</code>，因此要寫單引號 <code>string(5, 'A')</code>。若誤用雙引號字串 <code>string(5, "A")</code>，會直接發生編譯錯誤（CE）。</p>
+                </div>
+                <div class="rule-card">
+                    <h4>⚠️ 守則 3：務必使用小括號 ()</h4>
+                    <p>若誤用大括號 <code>string{5, 'A'}</code>，C++ 會優先呼叫 <code>initializer_list&lt;char&gt;</code>，結果只會得到長度為 2 的字串（<code>'\x05'</code> 與 <code>'A'</code>），而非 5 個 <code>'A'</code>！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4 (新增): C++ 語法小教室 ②：stringstream 讀取機制深度解析 -->
+        <section id="sec-stringstream" class="section">
+            <div class="section-header">
+                <span class="section-num">4</span>
+                <h2 class="section-title">C++ 語法小教室 ②：<code>stringstream</code> 讀取機制深度解析</h2>
+            </div>
+
+            <div class="card" style="margin-bottom:18px;">
+                <h3>🔍 <code>stringstream</code> 並不是「自動猜型別」，而是聽命於右邊變數的型別！</h3>
+                <p>
+                    很多人誤以為 <code>stringstream</code> 會自動判斷進來的是字母還是數字。其實這背後是 C++ 的
+                    <strong>運算子多載（Operator Overloading）</strong>：<code>&gt;&gt;</code> 會依據右邊目標變數的型別，執行完全不同的讀取規則：
+                </p>
+                <ul>
+                    <li><strong><code>ss &gt;&gt; ch</code>（<code>char</code> 規則）</strong>：跳過前導空白，<strong>嚴格只吃 1 個字元</strong>，游標往前移動 1 格。</li>
+                    <li><strong><code>ss &gt;&gt; num</code>（<code>int</code> 規則）</strong>：跳過前導空白，可選讀取正負號（<code>+</code>/<code>-</code>），接著<strong>貪婪吃進所有連續數字</strong>；當「偷看（peek）」到下一個非數字字元時立刻煞車，且<strong>不會吃掉該字元</strong>，游標剛好停在它前面！</li>
+                    <li><strong>迴圈結束條件</strong>：<code>while (ss &gt;&gt; ch &gt;&gt; num)</code> 在兩者都成功時為 <code>true</code>；一旦遇到結尾（EOF）或格式不符觸發 <code>failbit</code>，立刻回傳 <code>false</code> 結束迴圈。</li>
+                </ul>
+            </div>
+
+            <!-- 互動式 stringstream 游標模擬器 -->
+            <div class="pg-shell">
+                <div class="pg-toolbar">
+                    <div class="btn-group">
+                        <span style="font-size:0.86rem;font-weight:800;color:var(--text-muted);">情境模擬：</span>
+                        <button class="btn ss-preset-btn active" data-sscase="A12b3" type="button">✅ 正常交錯 (A12b3)</button>
+                        <button class="btn ss-preset-btn" data-sscase="AB3" type="button">❌ 格式錯位 (AB3)</button>
+                        <button class="btn ss-preset-btn" data-sscase="A-5b2" type="button">⚠️ 負號陷阱 (A-5b2)</button>
+                    </div>
+                    <div class="custom-input-wrap">
+                        <input id="ssCustomInput" class="custom-input" type="text" placeholder="自訂如 C10d2 或 XY9" maxlength="20" autocomplete="off">
+                        <button id="btnSsLoad" class="btn" type="button">套用</button>
+                    </div>
+                </div>
+
+                <div class="pg-body">
+                    <div class="dbg-row">
+                        <div class="btn-group">
+                            <button id="btnSsReset" class="btn" type="button">⏮ 重置串流</button>
+                            <button id="btnSsNext" class="btn primary" type="button">▶ 執行下一步 ss &gt;&gt; ...</button>
+                            <span id="ssStepBadge" class="step-badge">準備就緒</span>
+                        </div>
+                        <div id="ssStatusRow" class="ss-status-row"></div>
+                    </div>
+
+                    <div>
+                        <div class="sub-title">
+                            <span>串流緩衝區與游標狀態（淡化＝已消耗 ｜ 綠＝本次讀入 ｜ 紅框＝偷看煞車）</span>
+                        </div>
+                        <div id="ssArrayStrip" class="array-strip"></div>
+                    </div>
+
+                    <div id="ssVarGrid" class="var-grid"></div>
+
+                    <div id="ssExplainBox" class="pg-result-box ok">
+                        <p id="ssExplainText" style="margin:0;font-size:0.93rem;color:var(--text-primary);font-weight:500;"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 適用前提 vs 兩大陷阱 -->
+            <div class="grid-2">
+                <div class="card" style="border-left:4px solid var(--success);">
+                    <h3>✅ 為什麼 a357 能安全使用？</h3>
+                    <p>因為題目明確保證「字串格式完全合法，必定為一個英文字母緊接一個正整數交錯」。因此 <code>ss &gt;&gt; ch &gt;&gt; num</code> 的讀取節奏永遠不會錯位，程式碼極度精簡！</p>
+                </div>
+                <div class="card" style="border-left:4px solid var(--danger);">
+                    <h3>⚠️ 實戰兩大陷阱</h3>
+                    <ul>
+                        <li><strong>格式錯位卡死（<code>failbit</code>）</strong>：若輸入 <code>AB3</code>，<code>ss &gt;&gt; num</code> 遇到 <code>'B'</code> 會直接失敗並鎖死串流，後方資料全部讀不到。</li>
+                        <li><strong>正負號會被吃進 <code>int</code></strong>：若輸入 <code>A-5</code>，<code>num</code> 會讀成 <code>-5</code>；再丟進 <code>string(num, ch)</code> 會因無號數溢位導致記憶體崩潰（<code>bad_alloc</code>）！</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: 多元完整解答與比較 -->
+        <section id="sec-solutions" class="section">
+            <div class="section-header">
+                <span class="section-num">5</span>
+                <h2 class="section-title">多元完整解答與比較</h2>
+            </div>
+
+            <div class="tabs-bar" role="tablist">
+                <button class="tab-btn active" data-sol="cpp-index" type="button">C++ 索引走訪法（推薦基本功）</button>
+                <button class="tab-btn" data-sol="cpp-ss" type="button">C++ stringstream 串流法（精簡優雅）</button>
+                <button class="tab-btn" data-sol="py-ext" type="button">Python 延伸解法（手寫 &amp; 正規表達式）</button>
+            </div>
+
+            <div class="solution-card">
+                <div class="solution-header">
+                    <strong id="solTitle">C++ 索引走訪法（推薦基本功）</strong>
+                    <span class="protect-badge">🔒 防複製保護・請親手實作</span>
+                </div>
+                <div id="solCodeContainer" class="code-block-protected"></div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>解法</th>
+                            <th>時間複雜度</th>
+                            <th>空間複雜度</th>
+                            <th>可讀性</th>
+                            <th>推薦使用情境</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>C++ 索引走訪法</strong></td>
+                            <td><code>O(|S| + 輸出長度)</code></td>
+                            <td><code>O(|S|)</code></td>
+                            <td>★★★★☆</td>
+                            <td>初學必練基本功！徹底掌握 ASCII 轉數字與邊界短路求值。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>C++ stringstream 法</strong></td>
+                            <td><code>O(|S| + 輸出長度)</code></td>
+                            <td><code>O(|S|)</code></td>
+                            <td>★★★★★</td>
+                            <td>競賽快速寫題首選！自動解析多位數整數，程式碼極度精簡。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Python 正規表達式</strong></td>
+                            <td><code>O(|S| + 輸出長度)</code></td>
+                            <td><code>O(|S| + 輸出長度)</code></td>
+                            <td>★★★★★</td>
+                            <td>資料科學與快速原型開發，一行 <code>re.findall</code> 輕鬆拆解。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 6: 常見地雷清單 -->
+        <section id="sec-pitfalls" class="section">
+            <div class="section-header">
+                <span class="section-num">6</span>
+                <h2 class="section-title">常見地雷清單（避坑指南）</h2>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:12px;">
+                <div class="pitfall-card">
+                    <h3>💣 地雷 1：只讀單一位數（s[i+1] - '0'）</h3>
+                    <p>以為數字只有 1~9，直接用 <code>s[i+1] - '0'</code> 並讓 <code>i += 2</code>。一旦遇到 <code>A12</code> 或 <code>a10</code> 就會把 <code>1</code> 當次數、把 <code>2</code> 當成下一個字元而整個錯位 WA。</p>
+                    <div class="pitfall-fix">✅ 修正：使用內層 <code>while</code> 迴圈搭配 <code>num = num * 10 + (s[i] - '0')</code> 讀取完整多位數。</div>
+                </div>
+
+                <div class="pitfall-card">
+                    <h3>💣 地雷 2：忘記歸零 num 或越界存取</h3>
+                    <p>把 <code>num</code> 宣告在外層忘記重設為 0，或將條件寫成 <code>isdigit(s[i]) &amp;&amp; i &lt; n</code>，當 <code>i == n</code> 時會先存取 <code>s[n]</code> 導致越界或未定義行為。</p>
+                    <div class="pitfall-fix">✅ 修正：每組前重設 <code>int num = 0;</code>，且邊界條件必放前面：<code>while (i &lt; n &amp;&amp; isdigit(s[i]))</code>。</div>
+                </div>
+
+                <div class="pitfall-card">
+                    <h3>💣 地雷 3：誤寫 string(ch, num) 或用大括號</h3>
+                    <p>把 <code>string(num, ch)</code> 參數寫反成 <code>string(ch, num)</code> 會印出一堆亂碼；寫成 <code>string{num, ch}</code> 則會變成只含 2 個字元的字串。</p>
+                    <div class="pitfall-fix">✅ 修正：牢記「<strong>次數在前、單引號字元在後、使用小括號</strong>」：<code>string(num, ch)</code>。</div>
+                </div>
+
+                <div class="pitfall-card">
+                    <h3>💣 地雷 4：在格式不保證合法的題目濫用 stringstream</h3>
+                    <p>若題目輸入可能出現連續字母（如 <code>AB3</code>）或負號（<code>A-5</code>），直接寫 <code>while (ss &gt;&gt; ch &gt;&gt; num)</code> 會觸發 <code>failbit</code> 導致整行中斷或讀出負數。</p>
+                    <div class="pitfall-fix">✅ 修正：只有在格式保證嚴格交錯時才用 <code>stringstream</code>；否則請用索引走訪法逐字檢查。</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: 互動隨堂測驗 -->
+        <section id="sec-quiz" class="section">
+            <div class="section-header">
+                <span class="section-num">7</span>
+                <h2 class="section-title">互動隨堂測驗（5 題即時批改）</h2>
+            </div>
+
+            <div id="quizContainer"></div>
+
+            <div class="quiz-summary">
+                <span id="quizScoreText">目前得分：0 / 5（尚未作答完成）</span>
+                <button id="btnResetQuiz" class="btn primary" type="button">🔄 重新測驗</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>臺北市立建國高中資訊科潘威歷師彙整製作</footer>
+
+    <!-- 防複製 Toast -->
+    <div id="copyToast" class="toast" role="status" aria-live="polite">
+        🔒 已啟用防複製保護，請親手輸入程式碼以加深印象！
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /* =========================================================
+               1. 深淺色主題切換與 localStorage 記憶
+               ========================================================= */
+            const themeBtn = document.getElementById("themeToggle");
+            function applyTheme(theme) {
+                if (theme === "light") {
+                    document.documentElement.setAttribute("data-theme", "light");
+                    themeBtn.textContent = "🌙 暗色模式";
+                } else {
+                    document.documentElement.removeAttribute("data-theme");
+                    themeBtn.textContent = "☀️ 亮色模式";
+                }
+                try {
+                    localStorage.setItem("cpp_theme", theme);
+                } catch (e) {}
+            }
+
+            let savedTheme = "light";
+            try {
+                savedTheme = localStorage.getItem("cpp_theme") || "light";
+            } catch (e) {}
+            applyTheme(savedTheme);
+
+            themeBtn.addEventListener("click", function () {
+                const isLight = document.documentElement.getAttribute("data-theme") === "light";
+                applyTheme(isLight ? "dark" : "light");
+            });
+
+            /* =========================================================
+               2. 單趟語法高亮器 (Single-Pass Tokenizer，絕不破壞 HTML)
+               ========================================================= */
+            function escapeHtml(str) {
+                return str
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            const CPP_KW = new Set([
+                "while", "for", "if", "else", "return", "using", "namespace", "const", "break", "continue"
+            ]);
+            const CPP_TYPE = new Set([
+                "int", "char", "string", "stringstream", "size_t", "bool", "void", "std"
+            ]);
+            const CPP_FN = new Set([
+                "main", "isdigit", "cin", "cout", "endl", "size", "length", "ios", "sync_with_stdio", "tie"
+            ]);
+
+            const PY_KW = new Set([
+                "import", "for", "in", "while", "if", "else", "def", "return", "and", "or", "not", "continue", "break"
+            ]);
+            const PY_FN = new Set([
+                "print", "int", "len", "range", "findall", "strip", "isdigit", "join"
+            ]);
+
+            function highlightCode(code, lang) {
+                const pattern = lang === "python"
+                    ? /(#[^\n]*|r'(?:\\.|[^'\\])*'|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\b\d+\b|\b[A-Za-z_]\w*\b)/g
+                    : /(\/\/[^\n]*|#\s*include\s*<[^>]+>|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+\b|\b[A-Za-z_]\w*\b)/g;
+
+                let result = "";
+                let lastIdx = 0;
+                let match;
+
+                while ((match = pattern.exec(code)) !== null) {
+                    if (match.index > lastIdx) {
+                        result += escapeHtml(code.slice(lastIdx, match.index));
+                    }
+                    const tok = match[0];
+                    const esc = escapeHtml(tok);
+
+                    if (lang === "python") {
+                        if (tok.startsWith("#")) {
+                            result += '<span class="tok-cm">' + esc + "</span>";
+                        } else if (tok.startsWith("'") || tok.startsWith('"') || tok.startsWith("r'")) {
+                            result += '<span class="tok-str">' + esc + "</span>";
+                        } else if (/^\d+$/.test(tok)) {
+                            result += '<span class="tok-num">' + esc + "</span>";
+                        } else if (PY_KW.has(tok)) {
+                            result += '<span class="tok-kw">' + esc + "</span>";
+                        } else if (PY_FN.has(tok)) {
+                            result += '<span class="tok-fn">' + esc + "</span>";
+                        } else {
+                            result += esc;
+                        }
+                    } else {
+                        if (tok.startsWith("//")) {
+                            result += '<span class="tok-cm">' + esc + "</span>";
+                        } else if (tok.startsWith("#")) {
+                            result += '<span class="tok-prep">' + esc + "</span>";
+                        } else if (tok.startsWith('"') || tok.startsWith("'")) {
+                            result += '<span class="tok-str">' + esc + "</span>";
+                        } else if (/^\d+$/.test(tok)) {
+                            result += '<span class="tok-num">' + esc + "</span>";
+                        } else if (CPP_KW.has(tok)) {
+                            result += '<span class="tok-kw">' + esc + "</span>";
+                        } else if (CPP_TYPE.has(tok)) {
+                            result += '<span class="tok-type">' + esc + "</span>";
+                        } else if (CPP_FN.has(tok)) {
+                            result += '<span class="tok-fn">' + esc + "</span>";
+                        } else {
+                            result += esc;
+                        }
+                    }
+                    lastIdx = pattern.lastIndex;
+                }
+                if (lastIdx < code.length) {
+                    result += escapeHtml(code.slice(lastIdx));
+                }
+                return result;
+            }
+
+            /* =========================================================
+               3. Section 1: WA vs AC 互動切換
+               ========================================================= */
+            const waLines = [
+                { text: "// ❌ 錯誤示範：假設次數永遠只有 1 位數", hl: false },
+                { text: "for (int i = 0; i < (int)s.size(); i += 2) {", hl: true },
+                { text: "    char ch = s[i];", hl: false },
+                { text: "    int num = s[i + 1] - '0'; // 只讀一個字元！", hl: true },
+                { text: "    cout << string(num, ch);", hl: false },
+                { text: "}", hl: false }
+            ];
+
+            const acLines = [
+                { text: "// ✅ 正確做法：用內層 while 完整累加多位數", hl: false },
+                { text: "int i = 0, n = s.size();", hl: false },
+                { text: "while (i < n) {", hl: false },
+                { text: "    char ch = s[i++];", hl: true },
+                { text: "    int num = 0;", hl: false },
+                { text: "    while (i < n && isdigit(s[i])) {", hl: true },
+                { text: "        num = num * 10 + (s[i] - '0');", hl: true },
+                { text: "        i++;", hl: true },
+                { text: "    }", hl: true },
+                { text: "    cout << string(num, ch);", hl: false },
+                { text: "}", hl: false }
+            ];
+
+            const btnShowWA = document.getElementById("btnShowWA");
+            const btnShowAC = document.getElementById("btnShowAC");
+            const compareCodeBox = document.getElementById("compareCodeBox");
+            const compareExplain = document.getElementById("compareExplain");
+
+            function renderCompare(mode) {
+                const isWA = mode === "wa";
+                btnShowWA.className = "toggle-btn" + (isWA ? " active-wa" : "");
+                btnShowAC.className = "toggle-btn" + (!isWA ? " active-ac" : "");
+
+                const lines = isWA ? waLines : acLines;
+                const hlClass = isWA ? "code-line-hl-wa" : "code-line-hl-ac";
+                const htmlLines = lines.map(function (item) {
+                    const content = highlightCode(item.text, "cpp");
+                    return item.hl ? '<span class="' + hlClass + '">' + content + "</span>" : content;
+                }).join("\n");
+
+                compareCodeBox.innerHTML = "<pre><code>" + htmlLines + "</code></pre>";
+                compareExplain.className = "explain-callout " + (isWA ? "wa" : "ac");
+                compareExplain.innerHTML = isWA
+                    ? "<strong>💥 為什麼會 WA？</strong> 以 <code>A12b3</code> 為例：第 1 輪 <code>i=0</code> 讀到 <code>'A'</code> 與 <code>'1'</code>，只印出 1 個 <code>A</code>；接著 <code>i += 2</code> 跳到 <code>i=2</code>，把數字 <code>'2'</code> 誤當成字母、把 <code>'b'</code> 減去 <code>'0'</code> 算出 50 次，整個索引徹底錯位！"
+                    : "<strong>✨ 為什麼能 AC？</strong> 先用 <code>ch = s[i++]</code> 取出字母並前進一格，再利用內層 <code>while (i &lt; n &amp;&amp; isdigit(s[i]))</code> 連續吃掉所有數字字元，透過 <code>num = num * 10 + (s[i] - '0')</code> 精準組出 <code>12</code>，再印出 12 個 <code>A</code>！";
+            }
+
+            btnShowWA.addEventListener("click", function () { renderCompare("wa"); });
+            btnShowAC.addEventListener("click", function () { renderCompare("ac"); });
+            renderCompare("wa");
+
+            /* =========================================================
+               4. Section 2: 核心程式單步除錯實驗室
+               ========================================================= */
+            const CODE_A = [
+                "int i = 0, n = s.size();",
+                "while (i < n) {",
+                "    char ch = s[i++];          // 讀取字母並前進一格",
+                "    int num = 0;               // 重設重複次數為 0",
+                "    while (i < n && isdigit(s[i])) {",
+                "        num = num * 10 + (s[i] - '0'); // 累加多位數",
+                "        i++;                   // 移動到下一個字元",
+                "    }",
+                "    cout << string(num, ch);   // 輸出 num 個 ch",
+                "}",
+                "cout << '\\n';"
+            ];
+
+            const CODE_B = [
+                "stringstream ss(s);            // 將字串 s 包裝成串流",
+                "char ch;",
+                "int num;",
+                "while (ss >> ch >> num) {      // 自動讀 1 字母 + 完整整數",
+                "    cout << string(num, ch);   // 輸出 num 個 ch",
+                "}",
+                "cout << '\\n';"
+            ];
+
+            let dbgMode = "A";
+            let currentCase = "A12b3C1";
+            let steps = [];
+            let stepIdx = 0;
+            let playTimer = null;
+            let prevVars = {};
+
+            function buildStepsA(s) {
+                const n = s.length;
+                const list = [];
+                let out = "";
+
+                list.push({
+                    line: 0,
+                    ptr: 0,
+                    vars: { i: 0, n: n, ch: "—", num: "—", "s[i]": "'" + s[0] + "'" },
+                    conds: [{ text: "初始化變數", type: "n" }],
+                    desc: "設定索引 i = 0，字串長度 n = " + n + "，準備從頭走訪字串。",
+                    out: out
+                });
+
+                let i = 0;
+                while (i < n) {
+                    list.push({
+                        line: 1,
+                        ptr: i,
+                        vars: { i: i, n: n, ch: "—", num: "—", "s[i]": "'" + s[i] + "'" },
+                        conds: [{ text: "i < n (" + i + " < " + n + ") → True", type: "t" }],
+                        desc: "外層迴圈檢查：索引 i = " + i + " 小於長度 " + n + "，進入迴圈處理下一組資料。",
+                        out: out
+                    });
+
+                    const ch = s[i];
+                    i++;
+                    list.push({
+                        line: 2,
+                        ptr: i,
+                        vars: { i: i, n: n, ch: "'" + ch + "'", num: "—", "s[i]": i < n ? "'" + s[i] + "'" : "EOF" },
+                        conds: [{ text: "ch = '" + ch + "'", type: "n" }, { text: "i 遞增為 " + i, type: "n" }],
+                        desc: "取出字元 '" + ch + "' 存入 ch，同時索引 i 前進至 " + i + "（指向後方數字的開頭）。",
+                        out: out
+                    });
+
+                    let num = 0;
+                    list.push({
+                        line: 3,
+                        ptr: i,
+                        vars: { i: i, n: n, ch: "'" + ch + "'", num: 0, "s[i]": i < n ? "'" + s[i] + "'" : "EOF" },
+                        conds: [{ text: "num = 0", type: "n" }],
+                        desc: "將重複次數 num 重設為 0，避免殘留上一組的數值。",
+                        out: out
+                    });
+
+                    while (i < n && s[i] >= "0" && s[i] <= "9") {
+                        const digit = s.charCodeAt(i) - 48;
+                        list.push({
+                            line: 4,
+                            ptr: i,
+                            vars: { i: i, n: n, ch: "'" + ch + "'", num: num, "s[i]": "'" + s[i] + "'" },
+                            conds: [
+                                { text: "i < n → True", type: "t" },
+                                { text: "&&", type: "n" },
+                                { text: "isdigit('" + s[i] + "') → True", type: "t" }
+                            ],
+                            desc: "s[" + i + "] 是數字字元 '" + s[i] + "'，進入內層迴圈進行多位數累加。",
+                            out: out
+                        });
+
+                        const oldNum = num;
+                        num = num * 10 + digit;
+                        list.push({
+                            line: 5,
+                            ptr: i,
+                            vars: { i: i, n: n, ch: "'" + ch + "'", num: num, "s[i]": "'" + s[i] + "'" },
+                            conds: [{ text: oldNum + " * 10 + " + digit + " = " + num, type: "n" }],
+                            desc: "將原本的 num (" + oldNum + ") 進位乘以 10，再加上字元 '" + s[i] + "' 轉成的整數 " + digit + "，得到 " + num + "。",
+                            out: out
+                        });
+
+                        i++;
+                        list.push({
+                            line: 6,
+                            ptr: i,
+                            vars: { i: i, n: n, ch: "'" + ch + "'", num: num, "s[i]": i < n ? "'" + s[i] + "'" : "EOF" },
+                            conds: [{ text: "i++ → " + i, type: "n" }],
+                            desc: "索引 i 往右移動一格變成 " + i + "，準備檢查下一個字元是否仍為數字。",
+                            out: out
+                        });
+                    }
+
+                    // 內層迴圈結束判斷
+                    if (i < n) {
+                        list.push({
+                            line: 4,
+                            ptr: i,
+                            vars: { i: i, n: n, ch: "'" + ch + "'", num: num, "s[i]": "'" + s[i] + "'" },
+                            conds: [
+                                { text: "i < n → True", type: "t" },
+                                { text: "&&", type: "n" },
+                                { text: "isdigit('" + s[i] + "') → False", type: "f" }
+                            ],
+                            desc: "s[" + i + "] 是字母 '" + s[i] + "' 而非數字，內層迴圈結束！完整次數為 " + num + "。",
+                            out: out
+                        });
+                    } else {
+                        list.push({
+                            line: 4,
+                            ptr: i,
+                            vars: { i: i, n: n, ch: "'" + ch + "'", num: num, "s[i]": "EOF" },
+                            conds: [
+                                { text: "i < n (" + i + " < " + n + ") → False", type: "f" },
+                                { text: "短路跳過 isdigit()", type: "n" }
+                            ],
+                            desc: "已抵達字串尾端（i == n），因 && 短路求值直接結束內層迴圈，安全不越界。",
+                            out: out
+                        });
+                    }
+
+                    const chunk = ch.repeat(num);
+                    out += chunk;
+                    list.push({
+                        line: 8,
+                        ptr: i,
+                        vars: { i: i, n: n, ch: "'" + ch + "'", num: num, "s[i]": i < n ? "'" + s[i] + "'" : "EOF" },
+                        conds: [{ text: "string(" + num + ", '" + ch + "')", type: "t" }],
+                        desc: "將字母 '" + ch + "' 重複 " + num + " 次（" + (chunk.length > 16 ? chunk.slice(0, 16) + "..." : chunk) + "）輸出到終端機。",
+                        out: out
+                    });
+                }
+
+                list.push({
+                    line: 1,
+                    ptr: n,
+                    vars: { i: n, n: n, ch: "—", num: "—", "s[i]": "EOF" },
+                    conds: [{ text: "i < n (" + n + " < " + n + ") → False", type: "f" }],
+                    desc: "索引 i 已到達字串結尾，外層迴圈結束。",
+                    out: out
+                });
+
+                list.push({
+                    line: 10,
+                    ptr: n,
+                    vars: { i: n, n: n, ch: "—", num: "—", "s[i]": "EOF" },
+                    conds: [{ text: "解壓縮完成！", type: "t" }],
+                    desc: "輸出換行符號 '\\n'，本行資料解壓縮完畢！",
+                    out: out
+                });
+
+                return list;
+            }
+
+            function buildStepsB(s) {
+                const n = s.length;
+                const list = [];
+                let out = "";
+
+                list.push({
+                    line: 0,
+                    ptr: 0,
+                    vars: { "ss 游標": 0, "剩餘串流": s, ch: "—", num: "—" },
+                    conds: [{ text: "建立 stringstream ss(s)", type: "n" }],
+                    desc: "將整行字串 \"" + s + "\" 放入 stringstream 串流中，讀取游標停在開頭位置 0。",
+                    out: out
+                });
+
+                const regex = /([A-Za-z])(\d+)/g;
+                let match;
+                while ((match = regex.exec(s)) !== null) {
+                    const ch = match[1];
+                    const num = parseInt(match[2], 10);
+                    const nextPos = regex.lastIndex;
+                    const rem = nextPos < n ? s.slice(nextPos) : "(空)";
+
+                    list.push({
+                        line: 3,
+                        ptr: nextPos,
+                        vars: { "ss 游標": nextPos, "剩餘串流": rem, ch: "'" + ch + "'", num: num },
+                        conds: [
+                            { text: "ss >> ch ('" + ch + "')", type: "t" },
+                            { text: "ss >> num (" + num + ")", type: "t" }
+                        ],
+                        desc: "串流自動擷取 1 個字元 '" + ch + "' 與緊接的完整整數 " + num + "，遇到下一個非數字字元自動停止！",
+                        out: out
+                    });
+
+                    const chunk = ch.repeat(num);
+                    out += chunk;
+                    list.push({
+                        line: 4,
+                        ptr: nextPos,
+                        vars: { "ss 游標": nextPos, "剩餘串流": rem, ch: "'" + ch + "'", num: num },
+                        conds: [{ text: "string(" + num + ", '" + ch + "')", type: "t" }],
+                        desc: "印出 " + num + " 個 '" + ch + "' 到終端機。",
+                        out: out
+                    });
+                }
+
+                list.push({
+                    line: 3,
+                    ptr: n,
+                    vars: { "ss 游標": n, "剩餘串流": "(空)", ch: "—", num: "—" },
+                    conds: [{ text: "ss >> ch >> num → False (EOF)", type: "f" }],
+                    desc: "串流已無剩餘資料，讀取失敗回傳 False，結束 while 迴圈。",
+                    out: out
+                });
+
+                list.push({
+                    line: 6,
+                    ptr: n,
+                    vars: { "ss 游標": n, "剩餘串流": "(空)", ch: "—", num: "—" },
+                    conds: [{ text: "解壓縮完成！", type: "t" }],
+                    desc: "輸出換行符號 '\\n'，本行資料解壓縮完畢！",
+                    out: out
+                });
+
+                return list;
+            }
+
+            const dbgCodeTitle = document.getElementById("dbgCodeTitle");
+            const dbgCodeLines = document.getElementById("dbgCodeLines");
+            const arrayStrip = document.getElementById("arrayStrip");
+            const varGrid = document.getElementById("varGrid");
+            const condChips = document.getElementById("condChips");
+            const stepDesc = document.getElementById("stepDesc");
+            const termOutput = document.getElementById("termOutput");
+            const stepCounter = document.getElementById("stepCounter");
+            const btnPrev = document.getElementById("btnPrev");
+            const btnNext = document.getElementById("btnNext");
+            const btnPlay = document.getElementById("btnPlay");
+            const speedSelect = document.getElementById("speedSelect");
+
+            function stopAutoPlay() {
+                if (playTimer) {
+                    clearInterval(playTimer);
+                    playTimer = null;
+                }
+                btnPlay.textContent = "▶ 自動播放";
+                btnPlay.classList.remove("active");
+            }
+
+            function renderDebuggerCode() {
+                const lines = dbgMode === "A" ? CODE_A : CODE_B;
+                dbgCodeTitle.textContent = dbgMode === "A"
+                    ? "C++ 核心程式（解法 A：索引走訪）"
+                    : "C++ 核心程式（解法 B：stringstream 串流）";
+
+                dbgCodeLines.innerHTML = lines.map(function (line, idx) {
+                    return '<div class="dbg-line" data-line="' + idx + '">'
+                        + '<span class="dbg-ln">' + (idx + 1) + "</span>"
+                        + "<span>" + highlightCode(line, "cpp") + "</span>"
+                        + "</div>";
+                }).join("");
+            }
+
+            function renderStep() {
+                const st = steps[stepIdx];
+                if (!st) return;
+
+                // 1. 高亮程式碼列
+                const lineEls = dbgCodeLines.querySelectorAll(".dbg-line");
+                lineEls.forEach(function (el) {
+                    el.classList.toggle("active", Number(el.dataset.line) === st.line);
+                });
+
+                // 2. 字串陣列視覺化
+                const ptrLabel = dbgMode === "A" ? "i=" + st.ptr : "ss=" + st.ptr;
+                let cellsHtml = "";
+                for (let idx = 0; idx < currentCase.length; idx++) {
+                    const c = currentCase[idx];
+                    const isDigit = c >= "0" && c <= "9";
+                    const cls = "char-cell " + (isDigit ? "is-digit" : "is-letter") + (st.ptr === idx ? " is-active" : "");
+                    cellsHtml += '<div class="' + cls + '">'
+                        + (st.ptr === idx ? '<span class="ptr-badge">' + ptrLabel + "</span>" : "")
+                        + '<span class="char-val">' + escapeHtml(c) + "</span>"
+                        + '<span class="char-idx">' + idx + "</span>"
+                        + "</div>";
+                }
+                // EOF 結尾格
+                cellsHtml += '<div class="char-cell is-eof' + (st.ptr >= currentCase.length ? " is-active" : "") + '">'
+                    + (st.ptr >= currentCase.length ? '<span class="ptr-badge">' + ptrLabel + "</span>" : "")
+                    + '<span class="char-val">\\0</span>'
+                    + '<span class="char-idx">' + currentCase.length + "</span>"
+                    + "</div>";
+                arrayStrip.innerHTML = cellsHtml;
+
+                // 3. 變數狀態卡（變更時閃爍）
+                let varsHtml = "";
+                Object.keys(st.vars).forEach(function (k) {
+                    const val = String(st.vars[k]);
+                    const changed = prevVars[k] !== undefined && prevVars[k] !== val;
+                    varsHtml += '<div class="var-card' + (changed ? " flash" : "") + '">'
+                        + '<div class="var-name">' + escapeHtml(k) + "</div>"
+                        + '<div class="var-val">' + escapeHtml(val) + "</div>"
+                        + "</div>";
+                });
+                varGrid.innerHTML = varsHtml;
+                prevVars = Object.assign({}, st.vars);
+                Object.keys(prevVars).forEach(function (k) { prevVars[k] = String(prevVars[k]); });
+
+                // 4. 條件拆解與白話解說
+                condChips.innerHTML = st.conds.map(function (c) {
+                    return '<span class="cond-chip ' + c.type + '">' + escapeHtml(c.text) + "</span>";
+                }).join("");
+                stepDesc.textContent = st.desc;
+
+                // 5. 模擬終端機輸出
+                termOutput.textContent = st.out || "(尚無輸出)";
+
+                // 6. 步驟計數與按鈕狀態
+                stepCounter.textContent = "步驟 " + (stepIdx + 1) + " / " + steps.length;
+                btnPrev.disabled = stepIdx === 0;
+                btnNext.disabled = stepIdx === steps.length - 1;
+            }
+
+            function initDebugger(newCase, newMode) {
+                stopAutoPlay();
+                if (newCase !== undefined) currentCase = newCase;
+                if (newMode !== undefined) dbgMode = newMode;
+                prevVars = {};
+                renderDebuggerCode();
+                steps = dbgMode === "A" ? buildStepsA(currentCase) : buildStepsB(currentCase);
+                stepIdx = 0;
+                renderStep();
+            }
+
+            // 解法切換按鈕
+            const dbgModeA = document.getElementById("dbgModeA");
+            const dbgModeB = document.getElementById("dbgModeB");
+            dbgModeA.addEventListener("click", function () {
+                dbgModeA.classList.add("active");
+                dbgModeB.classList.remove("active");
+                initDebugger(currentCase, "A");
+            });
+            dbgModeB.addEventListener("click", function () {
+                dbgModeB.classList.add("active");
+                dbgModeA.classList.remove("active");
+                initDebugger(currentCase, "B");
+            });
+
+            // 預設測資按鈕
+            const presetBtns = document.querySelectorAll(".preset-btn");
+            presetBtns.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    presetBtns.forEach(function (b) { b.classList.remove("active"); });
+                    btn.classList.add("active");
+                    document.getElementById("customInputError").textContent = "";
+                    initDebugger(btn.dataset.case, dbgMode);
+                });
+            });
+
+            // 自訂測資驗證與載入
+            const customInput = document.getElementById("customCaseInput");
+            const customError = document.getElementById("customInputError");
+            document.getElementById("btnLoadCustom").addEventListener("click", function () {
+                const val = customInput.value.trim();
+                if (!val) {
+                    customError.textContent = "請先輸入壓縮字串（如 K4m12）";
+                    return;
+                }
+                if (!/^([A-Za-z]([1-9]\d{0,2}|1000))+$/.test(val)) {
+                    customError.textContent = "格式錯誤！需為「單一英文字母＋1~1000正整數」交錯（如 A12b3）";
+                    return;
+                }
+                // 避免單步除錯畫面過長，限制總解壓縮長度 <= 200
+                let totalLen = 0;
+                val.replace(/[A-Za-z](\d+)/g, function (_, n) { totalLen += parseInt(n, 10); });
+                if (totalLen > 200) {
+                    customError.textContent = "為維持除錯視覺化流暢，自訂測資總展開長度請勿超過 200 字元";
+                    return;
+                }
+                customError.textContent = "";
+                presetBtns.forEach(function (b) { b.classList.remove("active"); });
+                initDebugger(val, dbgMode);
+            });
+
+            // 播放控制
+            document.getElementById("btnReset").addEventListener("click", function () {
+                stopAutoPlay();
+                prevVars = {};
+                stepIdx = 0;
+                renderStep();
+            });
+            btnPrev.addEventListener("click", function () {
+                stopAutoPlay();
+                if (stepIdx > 0) { stepIdx--; renderStep(); }
+            });
+            btnNext.addEventListener("click", function () {
+                stopAutoPlay();
+                if (stepIdx < steps.length - 1) { stepIdx++; renderStep(); }
+            });
+            btnPlay.addEventListener("click", function () {
+                if (playTimer) {
+                    stopAutoPlay();
+                    return;
+                }
+                if (stepIdx >= steps.length - 1) {
+                    stepIdx = 0;
+                    prevVars = {};
+                    renderStep();
+                }
+                btnPlay.textContent = "⏸ 暫停";
+                btnPlay.classList.add("active");
+                const delay = Number(speedSelect.value);
+                playTimer = setInterval(function () {
+                    if (stepIdx < steps.length - 1) {
+                        stepIdx++;
+                        renderStep();
+                    } else {
+                        stopAutoPlay();
+                    }
+                }, delay);
+            });
+
+            // 鍵盤左右鍵單步控制（焦點在輸入框時停用）
+            document.addEventListener("keydown", function (e) {
+                const tag = document.activeElement && document.activeElement.tagName;
+                if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+                if (e.key === "ArrowRight") {
+                    stopAutoPlay();
+                    if (stepIdx < steps.length - 1) { stepIdx++; renderStep(); }
+                } else if (e.key === "ArrowLeft") {
+                    stopAutoPlay();
+                    if (stepIdx > 0) { stepIdx--; renderStep(); }
+                }
+            });
+
+            initDebugger("A12b3C1", "A");
+
+            /* =========================================================
+               4.5 Section 3: string(num, ch) 語法小教室互動實驗室
+               ========================================================= */
+            document.getElementById("ctorCmp1").innerHTML = highlightCode(
+                "for (int k = 0; k < num; k++) {\n    cout << ch;\n}", "cpp"
+            );
+            document.getElementById("ctorCmp2").innerHTML = highlightCode(
+                "cout << string(num, ch);", "cpp"
+            );
+            document.getElementById("ctorCmp3").innerHTML = highlightCode(
+                "string ans;\nans.append(num, ch);", "cpp"
+            );
+
+            const pgNumInput = document.getElementById("pgNumInput");
+            const pgChInput = document.getElementById("pgChInput");
+            const pgModeOk = document.getElementById("pgModeOk");
+            const pgModeRev = document.getElementById("pgModeRev");
+            const pgModeBrace = document.getElementById("pgModeBrace");
+            const pgExpr = document.getElementById("pgExpr");
+            const pgResultBox = document.getElementById("pgResultBox");
+            const pgMeta = document.getElementById("pgMeta");
+            const pgOutputStr = document.getElementById("pgOutputStr");
+            const pgExplain = document.getElementById("pgExplain");
+
+            let pgMode = "ok";
+
+            function renderStringPlayground() {
+                let num = parseInt(pgNumInput.value, 10);
+                if (isNaN(num) || num < 1) num = 1;
+                if (num > 50) num = 50;
+
+                let ch = pgChInput.value;
+                if (!ch) ch = "A";
+                ch = ch[0];
+                const ascii = ch.charCodeAt(0);
+                const hexNum = "\\x" + num.toString(16).padStart(2, "0");
+
+                pgModeOk.classList.toggle("active", pgMode === "ok");
+                pgModeRev.classList.toggle("active", pgMode === "rev");
+                pgModeBrace.classList.toggle("active", pgMode === "brace");
+
+                if (pgMode === "ok") {
+                    pgExpr.textContent = "cout << string(" + num + ", '" + ch + "');";
+                    pgResultBox.className = "pg-result-box ok";
+                    pgMeta.textContent = "✅ 呼叫填充建構子 string(size_t n, char c) ｜ 產生長度：" + num;
+                    pgOutputStr.textContent = '"' + ch.repeat(num) + '"';
+                    pgExplain.textContent = "一次配置長度為 " + num + " 的記憶體空間並填滿 '" + ch + "'，完美符合解壓縮需求！";
+                } else if (pgMode === "rev") {
+                    pgExpr.textContent = "cout << string('" + ch + "', " + num + ");  // 參數寫反！";
+                    pgResultBox.className = "pg-result-box warn";
+                    pgMeta.textContent = "⚠️ 隱式型別轉換陷阱！ ｜ 產生長度：" + ascii + "（而非 " + num + "！）";
+                    const previewCount = Math.min(ascii, 8);
+                    pgOutputStr.textContent = '"' + hexNum.repeat(previewCount) + (ascii > 8 ? "... (共 " + ascii + " 個不可見控制字元)" : "") + '"';
+                    pgExplain.textContent = "C++ 不會報錯！它把 '" + ch + "' 轉成 ASCII 整數 " + ascii + " 當成重複次數，再把整數 " + num + " 轉成控制字元 '" + hexNum + "'，結果印出長度 " + ascii + " 的亂碼或空白！";
+                } else {
+                    pgExpr.textContent = "cout << string{" + num + ", '" + ch + "'};  // 誤用大括號！";
+                    pgResultBox.className = "pg-result-box warn";
+                    pgMeta.textContent = "⚠️ initializer_list<char> 陷阱！ ｜ 產生長度：2（永遠只有 2 個字元）";
+                    pgOutputStr.textContent = '"' + hexNum + ch + '"';
+                    pgExplain.textContent = "大括號 {} 會優先匹配 std::initializer_list<char>，把 " + num + " 當成第 1 個字元 '" + hexNum + "'、把 '" + ch + "' 當成第 2 個字元，完全不會重複！";
+                }
+            }
+
+            pgModeOk.addEventListener("click", function () { pgMode = "ok"; renderStringPlayground(); });
+            pgModeRev.addEventListener("click", function () { pgMode = "rev"; renderStringPlayground(); });
+            pgModeBrace.addEventListener("click", function () { pgMode = "brace"; renderStringPlayground(); });
+            pgNumInput.addEventListener("input", renderStringPlayground);
+            pgChInput.addEventListener("input", renderStringPlayground);
+            renderStringPlayground();
+
+            /* =========================================================
+               4.8 Section 4: stringstream 讀取機制游標模擬器
+               ========================================================= */
+            const ssPresetBtns = document.querySelectorAll(".ss-preset-btn");
+            const ssCustomInput = document.getElementById("ssCustomInput");
+            const btnSsLoad = document.getElementById("btnSsLoad");
+            const btnSsReset = document.getElementById("btnSsReset");
+            const btnSsNext = document.getElementById("btnSsNext");
+            const ssStepBadge = document.getElementById("ssStepBadge");
+            const ssStatusRow = document.getElementById("ssStatusRow");
+            const ssArrayStrip = document.getElementById("ssArrayStrip");
+            const ssVarGrid = document.getElementById("ssVarGrid");
+            const ssExplainBox = document.getElementById("ssExplainBox");
+            const ssExplainText = document.getElementById("ssExplainText");
+
+            let ssInputStr = "A12b3";
+            let ssSteps = [];
+            let ssStepIdx = 0;
+
+            function buildSsLabSteps(str) {
+                const n = str.length;
+                const list = [];
+                let pos = 0;
+                let lastCh = "—";
+                let lastNum = "—";
+
+                list.push({
+                    badge: "初始狀態",
+                    pos: 0,
+                    tokenRange: null,
+                    peekIdx: null,
+                    good: true,
+                    fail: false,
+                    eof: n === 0,
+                    ch: "—",
+                    num: "—",
+                    boxType: "ok",
+                    desc: "建立 stringstream ss(\"" + str + "\")，游標位於索引 0，準備執行 while (ss >> ch >> num)。"
+                });
+
+                while (true) {
+                    // 步驟 A: ss >> ch (跳過空白)
+                    while (pos < n && /\s/.test(str[pos])) pos++;
+                    if (pos >= n) {
+                        list.push({
+                            badge: "ss >> ch → EOF",
+                            pos: n,
+                            tokenRange: null,
+                            peekIdx: null,
+                            good: false,
+                            fail: true,
+                            eof: true,
+                            ch: lastCh,
+                            num: lastNum,
+                            boxType: "ok",
+                            desc: "嘗試執行 ss >> ch，但游標已到達字串尾端（EOF），讀取回傳 false，while 迴圈正常結束！"
+                        });
+                        break;
+                    }
+
+                    const chIdx = pos;
+                    lastCh = "'" + str[pos] + "'";
+                    pos++;
+                    list.push({
+                        badge: "執行 ss >> ch",
+                        pos: pos,
+                        tokenRange: [chIdx, chIdx],
+                        peekIdx: null,
+                        good: true,
+                        fail: false,
+                        eof: false,
+                        ch: lastCh,
+                        num: lastNum,
+                        boxType: "ok",
+                        desc: "【char 規則】ss >> ch 嚴格只吃 1 個字元 " + lastCh + "，游標前進至索引 " + pos + "。"
+                    });
+
+                    // 步驟 B: ss >> num (跳過空白，嘗試讀取整數)
+                    while (pos < n && /\s/.test(str[pos])) pos++;
+                    if (pos >= n) {
+                        list.push({
+                            badge: "ss >> num → 失敗 (EOF)",
+                            pos: n,
+                            tokenRange: null,
+                            peekIdx: null,
+                            good: false,
+                            fail: true,
+                            eof: true,
+                            ch: lastCh,
+                            num: lastNum,
+                            boxType: "warn",
+                            desc: "嘗試執行 ss >> num，但後方已無任何字元！觸發 failbit 與 eofbit，迴圈中止。"
+                        });
+                        break;
+                    }
+
+                    const startNum = pos;
+                    let hasSign = false;
+                    if (str[pos] === "+" || str[pos] === "-") {
+                        hasSign = true;
+                        pos++;
+                    }
+                    const digitStart = pos;
+                    while (pos < n && str[pos] >= "0" && str[pos] <= "9") {
+                        pos++;
+                    }
+
+                    if (pos === digitStart) {
+                        // 讀取整數失敗 -> failbit!
+                        const badChar = str[startNum];
+                        list.push({
+                            badge: "ss >> num → ❌ failbit!",
+                            pos: startNum,
+                            tokenRange: null,
+                            peekIdx: startNum,
+                            good: false,
+                            fail: true,
+                            eof: false,
+                            ch: lastCh,
+                            num: "讀取失敗",
+                            boxType: "warn",
+                            desc: "【int 規則觸發陷阱】ss >> num 偷看到 '" + badChar + "' 不是合法數字，立即觸發 failbit！串流進入鎖死狀態，while 迴圈強制結束，後方的 \"" + str.slice(startNum) + "\" 全都不會被讀到！"
+                        });
+                        break;
+                    }
+
+                    const numStr = str.slice(startNum, pos);
+                    const parsedNum = parseInt(numStr, 10);
+                    lastNum = String(parsedNum);
+                    const peekIdx = pos < n ? pos : null;
+                    const isNeg = parsedNum < 0;
+
+                    list.push({
+                        badge: isNeg ? "ss >> num → ⚠️ 讀入負數!" : "執行 ss >> num",
+                        pos: pos,
+                        tokenRange: [startNum, pos - 1],
+                        peekIdx: peekIdx,
+                        good: true,
+                        fail: false,
+                        eof: pos >= n,
+                        ch: lastCh,
+                        num: lastNum,
+                        boxType: isNeg ? "warn" : "ok",
+                        desc: isNeg
+                            ? "【負號陷阱！】ss >> num 把 '-' 當成負號一起吃掉，讀出負整數 " + parsedNum + "！" + (peekIdx !== null ? "並在 '" + str[peekIdx] + "' 前煞車。" : "") + "若直接拿去呼叫 string(" + parsedNum + ", " + lastCh + ") 會發生嚴重溢位崩潰！"
+                            : "【int 規則】ss >> num 貪婪吃進 \"" + numStr + "\" 轉成整數 " + parsedNum + (peekIdx !== null ? "；偷看到 '" + str[peekIdx] + "' 非數字後立刻煞車（不吃掉），游標停在它前面！" : "，剛好抵達尾端。")
+                    });
+                }
+
+                return list;
+            }
+
+            function renderSsStep() {
+                const st = ssSteps[ssStepIdx];
+                if (!st) return;
+
+                ssStepBadge.textContent = "步驟 " + (ssStepIdx + 1) + " / " + ssSteps.length + "：" + st.badge;
+                btnSsNext.disabled = ssStepIdx >= ssSteps.length - 1;
+
+                // 狀態徽章
+                ssStatusRow.innerHTML =
+                    '<span class="ss-badge ' + (st.good ? "ok" : "") + '">good(): ' + st.good + "</span>" +
+                    '<span class="ss-badge ' + (st.fail ? "err" : "") + '">fail(): ' + st.fail + "</span>" +
+                    '<span class="ss-badge ' + (st.eof ? "warn" : "") + '">eof(): ' + st.eof + "</span>";
+
+                // 字串陣列
+                let html = "";
+                for (let idx = 0; idx < ssInputStr.length; idx++) {
+                    const c = ssInputStr[idx];
+                    const isToken = st.tokenRange && idx >= st.tokenRange[0] && idx <= st.tokenRange[1];
+                    const isPeek = st.peekIdx === idx;
+                    const isConsumed = idx < st.pos && !isToken;
+                    let cls = "char-cell";
+                    if (isToken) cls += " ss-token";
+                    else if (isPeek) cls += " ss-peek";
+                    else if (isConsumed) cls += " ss-consumed";
+
+                    html += '<div class="' + cls + '">'
+                        + (isPeek ? '<span class="peek-badge">🛑 偷看煞車</span>' : (st.pos === idx ? '<span class="ptr-badge">游標</span>' : ""))
+                        + '<span class="char-val">' + escapeHtml(c) + "</span>"
+                        + '<span class="char-idx">' + idx + "</span>"
+                        + "</div>";
+                }
+                html += '<div class="char-cell is-eof' + (st.pos >= ssInputStr.length ? " is-active" : "") + '">'
+                    + (st.pos >= ssInputStr.length ? '<span class="ptr-badge">游標</span>' : "")
+                    + '<span class="char-val">\\0</span>'
+                    + '<span class="char-idx">' + ssInputStr.length + "</span>"
+                    + "</div>";
+                ssArrayStrip.innerHTML = html;
+
+                // 變數狀態
+                ssVarGrid.innerHTML =
+                    '<div class="var-card"><div class="var-name">游標位置</div><div class="var-val">' + st.pos + "</div></div>" +
+                    '<div class="var-card"><div class="var-name">char ch</div><div class="var-val">' + escapeHtml(st.ch) + "</div></div>" +
+                    '<div class="var-card"><div class="var-name">int num</div><div class="var-val">' + escapeHtml(st.num) + "</div></div>";
+
+                ssExplainBox.className = "pg-result-box " + st.boxType;
+                ssExplainText.textContent = st.desc;
+            }
+
+            function initSsLab(str) {
+                ssInputStr = str;
+                ssSteps = buildSsLabSteps(str);
+                ssStepIdx = 0;
+                renderSsStep();
+            }
+
+            ssPresetBtns.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    ssPresetBtns.forEach(function (b) { b.classList.remove("active"); });
+                    btn.classList.add("active");
+                    initSsLab(btn.dataset.sscase);
+                });
+            });
+
+            btnSsLoad.addEventListener("click", function () {
+                const v = ssCustomInput.value.trim();
+                if (!v) return;
+                ssPresetBtns.forEach(function (b) { b.classList.remove("active"); });
+                initSsLab(v);
+            });
+
+            btnSsReset.addEventListener("click", function () {
+                ssStepIdx = 0;
+                renderSsStep();
+            });
+
+            btnSsNext.addEventListener("click", function () {
+                if (ssStepIdx < ssSteps.length - 1) {
+                    ssStepIdx++;
+                    renderSsStep();
+                }
+            });
+
+            initSsLab("A12b3");
+
+            /* =========================================================
+               5. Section 5: 多元完整解答分頁
+               ========================================================= */
+            const SOLUTIONS = {
+                "cpp-index": {
+                    title: "C++ 索引走訪法（推薦基本功）",
+                    lang: "cpp",
+                    code: `#include <iostream>
+#include <string>
+#include <cctype>
+using namespace std;
+
+int main() {
+    // 加速標準輸入輸出
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    string s;
+    // 多行輸入直到 EOF（檔案結束）
+    while (cin >> s) {
+        int i = 0;
+        int n = s.size();
+
+        while (i < n) {
+            // 1. 取出當前英文字母，並將索引移至數字開頭
+            char ch = s[i++];
+
+            // 2. 歸零計數器，用內層迴圈解析完整多位數
+            int num = 0;
+            while (i < n && isdigit(s[i])) {
+                num = num * 10 + (s[i] - '0');
+                i++;
+            }
+
+            // 3. 使用 string(次數, 字元) 一次輸出解壓縮結果
+            cout << string(num, ch);
+        }
+        cout << '\\n';
+    }
+    return 0;
+}`
+                },
+                "cpp-ss": {
+                    title: "C++ stringstream 串流法（精簡優雅）",
+                    lang: "cpp",
+                    code: `#include <iostream>
+#include <string>
+#include <sstream>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    string s;
+    // 多行輸入直到 EOF
+    while (cin >> s) {
+        // 將整行字串包裝成字串串流
+        stringstream ss(s);
+        char ch;
+        int num;
+
+        // 每次自動讀入 1 個英文字母 + 緊接的完整正整數
+        while (ss >> ch >> num) {
+            cout << string(num, ch);
+        }
+        cout << '\\n';
+    }
+    return 0;
+}`
+                },
+                "py-ext": {
+                    title: "Python 延伸解法（手寫迴圈 & 正規表達式）",
+                    lang: "python",
+                    code: `import sys
+import re
+
+# === 方法一：正規表達式（最簡潔，推薦實戰） ===
+for line in sys.stdin:
+    line = line.strip()
+    if not line:
+        continue
+    # 擷取所有 (英文字母, 連續數字) 配對
+    pairs = re.findall(r'([A-Za-z])(\\d+)', line)
+    ans = ''.join(ch * int(num) for ch, num in pairs)
+    print(ans)
+
+# === 方法二：手寫索引走訪（對應 C++ 基本功邏輯） ===
+# for line in sys.stdin:
+#     s = line.strip()
+#     i, n = 0, len(s)
+#     out = []
+#     while i < n:
+#         ch = s[i]
+#         i += 1
+#         num = 0
+#         while i < n and s[i].isdigit():
+#             num = num * 10 + (ord(s[i]) - ord('0'))
+#             i += 1
+#         out.append(ch * num)
+#     print(''.join(out))`
+                }
+            };
+
+            const solTabs = document.querySelectorAll(".tab-btn");
+            const solTitle = document.getElementById("solTitle");
+            const solCodeContainer = document.getElementById("solCodeContainer");
+
+            function renderSolution(key) {
+                const item = SOLUTIONS[key];
+                solTitle.textContent = item.title;
+                solCodeContainer.innerHTML = "<pre><code>" + highlightCode(item.code, item.lang) + "</code></pre>";
+            }
+
+            solTabs.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    solTabs.forEach(function (b) { b.classList.remove("active"); });
+                    btn.classList.add("active");
+                    renderSolution(btn.dataset.sol);
+                });
+            });
+            renderSolution("cpp-index");
+
+            /* =========================================================
+               6. Section 5: 互動隨堂測驗
+               ========================================================= */
+            const QUIZ_DATA = [
+                {
+                    q: "1. 在解析多位數字串 \"205\" 時，若目前 num = 20 且讀到下一個字元 c = '5'，應使用哪個公式更新 num？",
+                    opts: [
+                        "num = num + (c - '0');",
+                        "num = num * 10 + (c - '0');",
+                        "num = num * 10 + c;",
+                        "num = num + 10 * (c - '0');"
+                    ],
+                    ans: 1,
+                    exp: "每次讀到新位數時，原本的數值要進位乘以 10，再加上 (c - '0') 轉成的整數值：20 * 10 + 5 = 205。若直接加 c 會加到 ASCII 碼 53。"
+                },
+                {
+                    q: "2. 為什麼內層迴圈條件必須寫成 while (i < n && isdigit(s[i]))，而不能把兩個條件對調？",
+                    opts: [
+                        "因為 C++ 語法規定 isdigit() 只能寫在 && 右邊",
+                        "為了利用 && 的短路求值：當 i == n 時先判定為 False，避免存取 s[n] 越界",
+                        "對調寫法會讓時間複雜度變成 O(N²)",
+                        "對調寫法會無法辨識大寫字母"
+                    ],
+                    ans: 1,
+                    exp: "&& 具有短路求值（Short-circuit evaluation）特性：左側 i < n 為 False 時，右側 isdigit(s[i]) 不會被執行，能安全防止陣列越界。"
+                },
+                {
+                    q: "3. 關於本題的 EOF 多行輸入與 stringstream 解法，下列敘述何者正確？",
+                    opts: [
+                        "只需寫一次 cin >> s 即可自動讀完 50 行測資",
+                        "stringstream 一次只能讀取 1 位數字，遇到 A12 會出錯",
+                        "while (cin >> s) 可持續讀取直到 EOF，且 ss >> ch >> num 會自動解析完整多位數",
+                        "解壓縮時應將所有小寫字母統一轉成大寫再輸出"
+                    ],
+                    ans: 2,
+                    exp: "while (cin >> s) 是處理 EOF 多行輸入的標準寫法；而 stringstream 的 >> num 會自動讀取所有連續數字字元並轉為整數。"
+                },
+                {
+                    q: "4. 在 C++ 中，若想產生 5 個 'A'（即 \"AAAAA\"），下列哪一種寫法才是正確的？",
+                    opts: [
+                        "string('A', 5)",
+                        "string(5, \"A\")",
+                        "string{5, 'A'}",
+                        "string(5, 'A')"
+                    ],
+                    ans: 3,
+                    exp: "string(5, 'A') 才是正確的填充建構子寫法！string('A', 5) 會產生 65 個控制字元；string(5, \"A\") 因雙引號型別錯誤會 CE；string{5, 'A'} 會呼叫 initializer_list 產生長度為 2 的字串。"
+                },
+                {
+                    q: "5. 若對錯誤格式字串 \"AB3\" 執行 stringstream ss(\"AB3\"); while (ss >> ch >> num) { ... }，會發生什麼事？",
+                    opts: [
+                        "自動跳過 'B'，順利印出 3 個 'A'",
+                        "ss >> ch 讀走 'A' 後，ss >> num 遇到 'B' 觸發 failbit，迴圈直接結束且不印出任何東西",
+                        "程式會把 'B' 的 ASCII 碼 66 當成 num，印出 66 個 'A'",
+                        "編譯器會直接報錯（CE）"
+                    ],
+                    ans: 1,
+                    exp: "ss >> num 依據 int 規則讀取時，偷看到 'B' 並非合法數字，會立刻設定 failbit 讓條件變成 false，迴圈中止且後方字元全都不會被讀取。"
+                }
+            ];
+
+            const quizContainer = document.getElementById("quizContainer");
+            const quizScoreText = document.getElementById("quizScoreText");
+            let quizState = [];
+
+            function updateQuizScore() {
+                let answered = 0;
+                let correct = 0;
+                quizState.forEach(function (s) {
+                    if (s !== null) {
+                        answered++;
+                        if (s === true) correct++;
+                    }
+                });
+                quizScoreText.textContent = "目前得分：" + correct + " / " + QUIZ_DATA.length
+                    + (answered === QUIZ_DATA.length ? "（🎉 全部作答完成！）" : "（已作答 " + answered + " 題）");
+            }
+
+            function renderQuiz() {
+                quizState = QUIZ_DATA.map(function () { return null; });
+                quizContainer.innerHTML = QUIZ_DATA.map(function (item, qIdx) {
+                    const optsHtml = item.opts.map(function (opt, oIdx) {
+                        return '<button class="quiz-opt" data-q="' + qIdx + '" data-o="' + oIdx + '" type="button">'
+                            + String.fromCharCode(65 + oIdx) + ". " + escapeHtml(opt)
+                            + "</button>";
+                    }).join("");
+                    return '<div class="quiz-card" data-qcard="' + qIdx + '">'
+                        + '<p class="quiz-q">' + escapeHtml(item.q) + "</p>"
+                        + '<div class="quiz-options">' + optsHtml + "</div>"
+                        + '<div class="quiz-feedback" id="qfb-' + qIdx + '"></div>'
+                        + "</div>";
+                }).join("");
+
+                quizContainer.querySelectorAll(".quiz-opt").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const qIdx = Number(btn.dataset.q);
+                        const oIdx = Number(btn.dataset.o);
+                        if (quizState[qIdx] !== null) return;
+
+                        const item = QUIZ_DATA[qIdx];
+                        const isCorrect = oIdx === item.ans;
+                        quizState[qIdx] = isCorrect;
+
+                        const card = quizContainer.querySelector('[data-qcard="' + qIdx + '"]');
+                        card.querySelectorAll(".quiz-opt").forEach(function (b, idx) {
+                            b.disabled = true;
+                            if (idx === item.ans) b.classList.add("correct");
+                            else if (idx === oIdx && !isCorrect) b.classList.add("wrong");
+                        });
+
+                        const fb = document.getElementById("qfb-" + qIdx);
+                        fb.className = "quiz-feedback show " + (isCorrect ? "ok" : "err");
+                        fb.innerHTML = (isCorrect ? "✅ <strong>答對了！</strong> " : "❌ <strong>再想一下喔！</strong> ")
+                            + escapeHtml(item.exp);
+
+                        updateQuizScore();
+                    });
+                });
+                updateQuizScore();
+            }
+
+            document.getElementById("btnResetQuiz").addEventListener("click", renderQuiz);
+            renderQuiz();
+
+            /* =========================================================
+               7. 防複製保護機制（不干擾輸入框正常操作）
+               ========================================================= */
+            const copyToast = document.getElementById("copyToast");
+            let toastTimer = null;
+
+            function showCopyToast() {
+                copyToast.classList.add("show");
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    copyToast.classList.remove("show");
+                }, 2400);
+            }
+
+            function isEditableTarget(target) {
+                if (target && target.closest && target.closest("input, textarea")) return true;
+                const active = document.activeElement;
+                if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return true;
+                return false;
+            }
+
+            // 針對程式碼區域攔截複製、剪下、右鍵、選取、拖曳
+            ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach(function (evtName) {
+                document.addEventListener(evtName, function (e) {
+                    if (isEditableTarget(e.target)) return;
+                    if (e.target && e.target.closest && e.target.closest(".code-block-protected, .dbg-code-list, code")) {
+                        e.preventDefault();
+                        if (evtName === "copy" || evtName === "cut" || evtName === "contextmenu") {
+                            showCopyToast();
+                        }
+                    }
+                });
+            });
+
+            // 全域快捷鍵保護（僅在焦點非輸入框時啟用）
+            document.addEventListener("keydown", function (e) {
+                if (isEditableTarget(e.target)) return;
+                const key = (e.key || "").toLowerCase();
+                const ctrlOrCmd = e.ctrlKey || e.metaKey;
+
+                if (
+                    (ctrlOrCmd && (key === "c" || key === "x" || key === "a" || key === "u" || key === "s")) ||
+                    e.key === "F12" ||
+                    (ctrlOrCmd && e.shiftKey && key === "i")
+                ) {
+                    e.preventDefault();
+                    showCopyToast();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

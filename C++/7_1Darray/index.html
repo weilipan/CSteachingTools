@@ -6,14 +6,12 @@
   <title>C++ 一維陣列 (1D Arrays) 互動式教學</title>
   <meta name="description" content="透過動畫與互動，學習 C++ 一維陣列的架構、走訪、範圍for、越界危險、計算總和與尋找最大值。"/>
   
-  <link rel="stylesheet" href="../../theme.css">
-  <script src="../../layout.js" defer></script>
+  <link rel="stylesheet" href="../shared/cpp-theme.css">
+  <script src="../shared/cpp-nav.js" defer></script>
 
   <style>
-    /* ── 本頁專用的元件與互動樣式 (淺色化) ── */
+    /* ── 本頁專用的元件與互動樣式 (雙主題相容) ── */
     :root {
-      --surface: #f1f5f9;
-      --code-bg: #f8fafc;
       --accent2: #0284c7;
       --accent-purple: #8b5cf6;
       --green: #10b981;
@@ -22,7 +20,7 @@
     }
     
     /* ── Base & Layout ── */
-    body { padding-top: 40px; padding-bottom: 60px; }
+    body { padding-top: 0; padding-bottom: 0; }
     .section-title { 
       font-size: 2rem; margin-bottom: 5px; background: linear-gradient(90deg, #0366d6, #28a745, #005cc5); 
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: bold;

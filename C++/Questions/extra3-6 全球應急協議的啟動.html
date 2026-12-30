@@ -4,46 +4,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>全球災害應變組織 - 最高協議啟動實體模擬</title>
+    <link rel="stylesheet" href="../shared/cpp-theme.css" />
+    <script src="../shared/cpp-nav.js" defer></script>
     <style>
         body {
-            /* 模擬金屬門板背景 */
-            background-color: #1a1e24;
-            background-image: repeating-linear-gradient(45deg, rgba(255,255,255, 0.01) 0px, rgba(255,255,255, 0.01) 1px, transparent 1px, transparent 10px),
-                              linear-gradient(to right, #1a1e24, #2c313a, #1a1e24);
-            color: #58a6ff;
-            font-family: 'Consolas', 'Monaco', 'Courier New', monospace; /* 使用等寬字體更具工業感 */
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: var(--font-mono);
             text-align: center;
             margin: 0;
-            padding: 20px;
+            padding: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
         }
-        h1 { color: #e6edf3; font-size: 24px; text-shadow: 0 0 10px rgba(88, 166, 255, 0.5); }
+        [data-theme="dark"] body {
+            background-color: #1a1e24;
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255, 0.01) 0px, rgba(255,255,255, 0.01) 1px, transparent 1px, transparent 10px),
+                              linear-gradient(to right, #1a1e24, #2c313a, #1a1e24);
+            color: #58a6ff;
+        }
+        h1 { color: var(--text-main); font-size: 24px; margin-top: 24px; }
+        [data-theme="dark"] h1 { color: #e6edf3; text-shadow: 0 0 10px rgba(88, 166, 255, 0.5); }
         .dashboard {
             display: flex;
             flex-direction: column;
             align-items: center;
             margin-top: 10px;
             gap: 20px;
+            padding: 0 16px 32px;
         }
         
         /* 控制面板樣式 - 終端機風格 */
         .controls {
-            background: rgba(13, 17, 23, 0.9);
+            background: var(--bg-card);
             padding: 20px;
             border-radius: 8px;
-            border: 2px solid #30363d;
-            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            border: 2px solid var(--border-strong);
+            box-shadow: var(--shadow-md);
+            color: var(--text-main);
+        }
+        [data-theme="dark"] .controls {
+            background: rgba(13, 17, 23, 0.9);
+            border-color: #30363d;
         }
         .controls label { display: inline-block; margin: 0 10px; font-weight: bold; }
         input {
-            width: 50px;
+            width: 60px;
             padding: 8px;
-            background: #0d1117;
-            color: #79c0ff;
-            border: 1px solid #58a6ff;
+            background: var(--bg-code);
+            color: var(--accent);
+            border: 1px solid var(--accent);
             border-radius: 4px;
             text-align: center;
             font-size: 16px;

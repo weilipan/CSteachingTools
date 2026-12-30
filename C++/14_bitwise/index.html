@@ -4,40 +4,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>C++ 位元運算實驗室｜8 顆燈泡的秘密</title>
-<link rel="stylesheet" href="../../theme.css">
-<script src="../../layout.js" defer></script>
+<link rel="stylesheet" href="../shared/cpp-theme.css">
+<script src="../shared/cpp-nav.js" defer></script>
 <style>
-  /* ========== 鐵律：版面保護 (淺色化) ========== */
-  body { padding: 0; margin: 0; background-color: #f8f9fa; }
-  .container { padding-top: 40px; padding-bottom: 60px; max-width: 1000px; margin: 0 auto; }
+  /* ========== 版面保護 (雙主題相容) ========== */
+  body { padding: 0; margin: 0; background-color: var(--bg-page); }
+  .container { padding-top: 28px; padding-bottom: 60px; max-width: 1000px; margin: 0 auto; }
 
   :root {
-    --lab-bg: #f8fafc;
+    --lab-bg: var(--bg-elevated);
     --bit-on: #10b981;
-    --bit-off: #ffffff;
+    --bit-off: var(--bg-card);
     --sign-red: #ef4444;
-    --accent: #0284c7;
     --carry: #f59e0b;
     --cell: clamp(32px, 8vw, 52px);
-    --mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+    --mono: var(--font-mono);
   }
 
   /* ========== 卡片框架 ========== */
   .card {
-    background: #ffffff;
+    background: var(--bg-card);
     border-radius: 16px;
-    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+    box-shadow: var(--shadow-sm);
     padding: 28px;
     margin: 0 16px 32px;
-    color: #334155;
+    color: var(--text-main);
     line-height: 1.75;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border);
   }
   .card.reveal { opacity: 0; translate: 0 30px; transition: opacity .7s ease, translate .7s ease; }
   .card.reveal.in-view { opacity: 1; translate: 0 0; }
   .section-title {
     font-size: 1.5rem; font-weight: 800; margin: 0 0 14px;
-    padding-left: 14px; border-left: 6px solid var(--accent); color: #0f172a;
+    padding-left: 14px; border-left: 6px solid var(--accent); color: var(--text-main);
   }
   .card p { margin: 0 0 12px; }
   .tip {

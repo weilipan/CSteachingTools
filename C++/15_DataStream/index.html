@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ 資料流觀念實驗室：cin vs. string vs. stringstream</title>
+    <link rel="stylesheet" href="../shared/cpp-theme.css" />
+  <script src="../shared/cpp-nav.js" defer></script>
+  <style>
+    /* ==========================================================================
+       1. 雙主題設計系統（預設：深藍灰科技暗色模式 / 支援：教室投影亮色模式）
+       ========================================================================== */
+    :root {
+      --bg-page: #0f172a;
+      --bg-nav: rgba(15, 23, 42, 0.95);
+      --bg-card: #1e293b;
+      --bg-elevated: #273549;
+      --bg-code: #0b1120;
+      --bg-code-head: #162033;
+      --bg-terminal: #020617;
+      --bg-footer: #0b1120;
+      --border: #334155;
+      --border-strong: #475569;
+
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --text-code: #e2e8f0;
+
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.16);
+      --emerald: #34d399;
+      --emerald-dim: rgba(52, 211, 153, 0.16);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.18);
+      --rose: #f87171;
+      --rose-dim: rgba(248, 113, 113, 0.16);
+      --purple: #c084fc;
+      --purple-dim: rgba(192, 132, 252, 0.16);
+
+      --active-line-bg: rgba(56, 189, 248, 0.18);
+      --explain-bg: rgba(56, 189, 248, 0.1);
+      --explain-text: #e0f2fe;
+
+      /* 語法高亮（暗色） */
+      --syn-kw: #c084fc;
+      --syn-ty: #38bdf8;
+      --syn-str: #4ade80;
+      --syn-num: #fbbf24;
+      --syn-cm: #94a3b8;
+
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-nav: rgba(255, 255, 255, 0.96);
+      --bg-card: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-code: #f8fafc;
+      --bg-code-head: #e2e8f0;
+      --bg-terminal: #0f172a;
+      --bg-footer: #e2e8f0;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --text-code: #1e293b;
+
+      --accent: #0284c7;
+      --accent-dim: rgba(2, 132, 199, 0.13);
+      --emerald: #059669;
+      --emerald-dim: rgba(5, 150, 105, 0.13);
+      --amber: #d97706;
+      --amber-dim: rgba(217, 119, 6, 0.15);
+      --rose: #dc2626;
+      --rose-dim: rgba(220, 38, 38, 0.12);
+      --purple: #7c3aed;
+      --purple-dim: rgba(124, 58, 237, 0.12);
+
+      --active-line-bg: rgba(2, 132, 199, 0.15);
+      --explain-bg: #eff6ff;
+      --explain-text: #1e3a8a;
+
+      /* 語法高亮（亮色高對比） */
+      --syn-kw: #7c3aed;
+      --syn-ty: #0369a1;
+      --syn-str: #047857;
+      --syn-num: #c2410c;
+      --syn-cm: #64748b;
+
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* ==========================================================================
+       2. 防複製保護與行內程式碼
+       ========================================================================== */
+    .no-copy,
+    code {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 0.12rem 0.42rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .copy-toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 9999;
+      max-width: 380px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .copy-toast.show {
+      display: block;
+    }
+
+    /* ==========================================================================
+       3. 頂部導覽列
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-nav);
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1.25rem;
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .nav-brand {
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-tag {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+      font-weight: 600;
+      padding: 0.4rem 0.68rem;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .theme-btn {
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       4. 主容器與共用版型
+       ========================================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3.5rem;
+    }
+
+    .section {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 4.75rem;
+    }
+
+    .section-title {
+      font-size: 1.38rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    /* ==========================================================================
+       5. Hero 標題區
+       ========================================================================== */
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.75rem;
+      margin-bottom: 2.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.68rem;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .badge.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+      font-family: var(--font-mono);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      font-weight: 900;
+      line-height: 1.28;
+      margin-bottom: 0.55rem;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 840px;
+      font-size: 1rem;
+    }
+
+    /* ==========================================================================
+       6. 模組一：三大主角比喻卡片
+       ========================================================================== */
+    .trio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .role-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .role-card.cin-card { border-top: 4px solid var(--accent); }
+    .role-card.str-card { border-top: 4px solid var(--amber); }
+    .role-card.ss-card  { border-top: 4px solid var(--emerald); }
+
+    .role-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .role-icon {
+      font-size: 1.85rem;
+    }
+
+    .role-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .cin-card .role-pill { background: var(--accent-dim); color: var(--accent); }
+    .str-card .role-pill { background: var(--amber-dim); color: var(--amber); }
+    .ss-card  .role-pill { background: var(--emerald-dim); color: var(--emerald); }
+
+    .role-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .role-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .role-tags {
+      margin-top: auto;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       7. 模組二：慘案現場對比
+       ========================================================================== */
+    .compare-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .compare-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.95rem 1.25rem;
+      background: var(--bg-code-head);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--bg-code);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border-radius: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active-wa { background: var(--rose); color: #ffffff; }
+    .toggle-btn.active-ac { background: var(--emerald); color: #ffffff; }
+
+    .compare-body {
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .belt-demo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 0.9rem;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .demo-tile {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .demo-tile.space {
+      border-style: dashed;
+      color: var(--text-dim);
+    }
+
+    .demo-tile.nl-ignored {
+      border-style: dashed;
+      border-color: var(--rose);
+      background: var(--rose-dim);
+      color: var(--rose);
+    }
+
+    .demo-tile.nl-cut {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+      color: var(--emerald);
+    }
+
+    .demo-tile.picked-wa {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .demo-tile.picked-ac {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .compare-out-box {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      font-family: var(--font-mono);
+    }
+
+    .compare-explain {
+      padding: 0.95rem 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    .compare-explain.wa { background: var(--rose-dim); }
+    .compare-explain.ac { background: var(--emerald-dim); }
+
+    /* ==========================================================================
+       8. 模組三：輸送帶與紙箱 單步資料流實驗室
+       ========================================================================== */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .preset-btn {
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.4rem 0.78rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .custom-area-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: stretch;
+      margin-bottom: 1rem;
+    }
+
+    .custom-textarea {
+      flex: 1;
+      min-width: 240px;
+      min-height: 76px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-code);
+      color: var(--text-main);
+      resize: vertical;
+    }
+
+    .custom-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .ctrl-btn {
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .speed-select {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.46rem 0.68rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
+    .step-badge {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 0.36rem 0.8rem;
+      border-radius: 999px;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    .code-panel {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      background: var(--bg-code-head);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .lock-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid var(--border);
+    }
+
+    .dbg-code-body {
+      padding: 0.65rem 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.72;
+    }
+
+    .dbg-line {
+      display: flex;
+      align-items: baseline;
+      padding: 0.15rem 0.9rem 0.15rem 0.55rem;
+      border-left: 4px solid transparent;
+      white-space: pre;
+      color: var(--text-code);
+    }
+
+    .dbg-line.active-line {
+      background: var(--active-line-bg);
+      border-left-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .ln-num {
+      width: 26px;
+      flex-shrink: 0;
+      color: var(--text-dim);
+      text-align: right;
+      margin-right: 0.8rem;
+      font-size: 0.78rem;
+    }
+
+    /* 語法高亮 */
+    .kw { color: var(--syn-kw); font-weight: 600; }
+    .ty { color: var(--syn-ty); }
+    .str { color: var(--syn-str); }
+    .num { color: var(--syn-num); }
+    .cm { color: var(--syn-cm); font-style: italic; }
+
+    .explain-box {
+      margin-top: 0.95rem;
+      background: var(--explain-bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      font-size: 0.93rem;
+      color: var(--explain-text);
+    }
+
+    .explain-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    /* 右欄：四站式資料流工廠 */
+    .factory-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .station-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .station-card.flash {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+    }
+
+    .station-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .station-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .station-note {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.16rem 0.55rem;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .tile-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .tile-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 34px;
+    }
+
+    .ptr-label {
+      height: 18px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .char-tile {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 5px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-code);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .char-tile.space {
+      border-style: dashed;
+      color: var(--text-dim);
+    }
+
+    .char-tile.nl {
+      border-color: var(--purple);
+      background: var(--purple-dim);
+      color: var(--purple);
+      font-weight: 900;
+    }
+
+    .char-tile.consumed {
+      opacity: 0.32;
+    }
+
+    .char-tile.scooped {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .char-tile.skipped {
+      opacity: 0.35;
+      border-style: dotted;
+    }
+
+    .char-tile.extracted {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+      color: var(--emerald);
+    }
+
+    .char-tile.head-char {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .char-idx {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .eof-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      background: var(--rose-dim);
+      color: var(--rose);
+      border: 1px solid var(--rose);
+    }
+
+    .station4-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 0.85rem;
+    }
+
+    .word-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem;
+    }
+
+    .terminal-box {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.9rem;
+      font-family: var(--font-mono);
+      color: #34d399;
+      font-size: 0.9rem;
+      min-height: 82px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .terminal-head {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-bottom: 0.35rem;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 8px;
+      height: 1em;
+      background: #34d399;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* ==========================================================================
+       9. 模組四：差異對照表與課堂口訣
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-code-head);
+      font-weight: 800;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mantra-box {
+      background: var(--accent-dim);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.4rem;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       10. 模組五：觀念快篩隨堂測驗
+       ========================================================================== */
+    .score-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.15rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-q {
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      font-size: 0.98rem;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .quiz-opt {
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 0.91rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover { border-color: var(--accent); }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-dim); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--rose); background: var(--rose-dim); }
+
+    .quiz-fb {
+      margin-top: 0.7rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .quiz-fb.show { display: block; }
+    .quiz-fb.ok { background: var(--emerald-dim); border-left: 4px solid var(--emerald); }
+    .quiz-fb.err { background: var(--rose-dim); border-left: 4px solid var(--rose); }
+
+    /* ==========================================================================
+       11. 頁尾與響應式
+       ========================================================================== */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-footer);
+      padding: 1.45rem 1.25rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 920px) {
+      .lab-grid,
+      .compare-body,
+      .station4-grid {
+        grid-template-columns: 1fr;
+      }
+      .step-badge {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部導覽列 -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <span class="nav-tag">C++ 資料流實驗室</span>
+        <span>cin vs. string vs. stringstream</span>
+      </div>
+      <div class="nav-links">
+        <a href="#sec-trio">比喻速覽</a>
+        <a href="#sec-compare">為什麼不能只用 cin</a>
+        <a href="#sec-lab">輸送帶互動實驗室</a>
+        <a href="#sec-table">差異對照表</a>
+        <a href="#sec-quiz">觀念測驗</a>
+        <button id="themeToggleBtn" class="theme-btn" type="button" onclick="toggleTheme()">☀️ 亮色模式</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Hero 標題區 -->
+    <header class="hero">
+      <div class="badges">
+        <span class="badge primary">高一資訊科技 C++</span>
+        <span class="badge">cin 總輸送帶</span>
+        <span class="badge">string 紙箱</span>
+        <span class="badge">stringstream 迷你輸送帶</span>
+      </div>
+      <h1>C++ 資料流觀念實驗室：cin、string 與 stringstream</h1>
+      <p>用「<strong>總輸送帶 vs. 紙箱 vs. 迷你輸送帶</strong>」一次搞懂整行讀取與空白切割！</p>
+    </header>
+
+    <!-- 模組一：三大主角比喻卡片 -->
+    <section id="sec-trio" class="section">
+      <h2 class="section-title">🏭 一、三大主角比喻速覽</h2>
+      <p class="section-sub">先分清楚誰是「流動的管線（Stream）」，誰是「靜態的容器（Container）」，就不會再搞混！</p>
+
+      <div class="trio-grid">
+        <article class="role-card cin-card">
+          <div class="role-header">
+            <span class="role-icon">🏭</span>
+            <span class="role-pill">標準輸入流</span>
+          </div>
+          <h3><code class="inline-code">cin</code>（大門口的總輸送帶）</h3>
+          <p>連接鍵盤或測資檔，所有行數的文字、空白、換行符號 <code class="inline-code">\n</code> 全都擠在同一條長輸送帶上。</p>
+          <p>雖然可以直接用 <code class="inline-code">&gt;&gt;</code> 夾單字，但機械手臂<strong>分不清空白與換行</strong>，容易越界夾到下一行。</p>
+          <div class="role-tags">✅ 可用 <code class="inline-code">&gt;&gt;</code> ／ ✅ 搭配 <code class="inline-code">getline</code> 切行</div>
+        </article>
+
+        <article class="role-card str-card">
+          <div class="role-header">
+            <span class="role-icon">📦</span>
+            <span class="role-pill">靜態文字容器</span>
+          </div>
+          <h3><code class="inline-code">string</code>（裝好的紙箱）</h3>
+          <p>用來裝一整行或單一單字的靜態箱子。箱子裡的字元固定不動，適合存資料、取字元 <code class="inline-code">s[0]</code>、算長度 <code class="inline-code">s.size()</code>。</p>
+          <p>因為紙箱本身不會「吐字出來」，所以<strong>不能直接寫 <code class="inline-code">line &gt;&gt; word</code></strong> 來切單字！</p>
+          <div class="role-tags">❌ 不能用 <code class="inline-code">&gt;&gt;</code> ／ ✅ 負責裝資料</div>
+        </article>
+
+        <article class="role-card ss-card">
+          <div class="role-header">
+            <span class="role-icon">⚙️</span>
+            <span class="role-pill">字串輸入流</span>
+          </div>
+          <h3><code class="inline-code">stringstream</code>（桌上的迷你輸送帶）</h3>
+          <p>把紙箱 <code class="inline-code">line</code> 倒進去就變成一條「專屬這一行」的縮小版 <code class="inline-code">cin</code>！</p>
+          <p>跟 <code class="inline-code">cin</code> 用法一模一樣，可用 <code class="inline-code">ss &gt;&gt; word</code> 自動跳過連續空白，<strong>夾完這行就停，絕不越界</strong>。</p>
+          <div class="role-tags">✅ 可用 <code class="inline-code">&gt;&gt;</code> ／ ✅ 自動過濾連續空白</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 模組二：慘案現場對比 -->
+    <section id="sec-compare" class="section">
+      <h2 class="section-title">🚨 二、慘案現場對比：為什麼不能直接用 <code class="inline-code">cin &gt;&gt; word</code>？</h2>
+      <p class="section-sub">假設測資有兩行（第一行 <code class="inline-code">A B</code>、第二行 <code class="inline-code">C</code>），點選下方按鈕觀察兩種寫法怎麼處理換行符號 <code class="inline-code">↵</code>！</p>
+
+      <div class="compare-card">
+        <div class="compare-head">
+          <strong style="font-size:0.96rem;">選擇讀取策略：</strong>
+          <div class="toggle-group">
+            <button id="btnCmpWA" class="toggle-btn active-wa" type="button" onclick="setCompare('wa')">❌ 直接用 cin &gt;&gt; word（分不清換行）</button>
+            <button id="btnCmpAC" class="toggle-btn" type="button" onclick="setCompare('ac')">✅ getline + stringstream（完美換行）</button>
+          </div>
+        </div>
+
+        <div class="compare-body">
+          <div>
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); margin-bottom:0.45rem;">🏭 總輸送帶 <code class="inline-code">cin</code> 上的原始字元：</div>
+            <div id="cmpBelt" class="belt-demo"></div>
+          </div>
+          <div class="compare-out-box">
+            <div class="terminal-head">模擬輸出結果</div>
+            <div id="cmpOut" style="font-size:1.05rem; font-weight:800; white-space:pre;"></div>
+          </div>
+        </div>
+
+        <div id="cmpExplain" class="compare-explain wa"></div>
+      </div>
+    </section>
+
+    <!-- 模組三：核心互動「輸送帶與紙箱 單步資料流實驗室」 -->
+    <section id="sec-lab" class="section">
+      <h2 class="section-title">⚙️ 三、輸送帶與紙箱：單步資料流實驗室</h2>
+      <p class="section-sub">按「下一步」或鍵盤 <code class="inline-code">←</code> / <code class="inline-code">→</code>，親眼看資料如何從 <strong>總輸送帶</strong> → <strong>大紙箱</strong> → <strong>迷你輸送帶</strong> → <strong>小紙箱與終端機</strong>！</p>
+
+      <div class="card">
+        <!-- 快捷測資 -->
+        <div class="toolbar">
+          <span style="font-size:0.84rem; font-weight:700; color:var(--text-muted);">快捷多行測資：</span>
+          <button class="preset-btn" type="button" onclick="loadPreset(0)">1. 經典兩行</button>
+          <button class="preset-btn" type="button" onclick="loadPreset(1)">2. 多餘空白干擾</button>
+          <button class="preset-btn" type="button" onclick="loadPreset(2)">3. 夾雜純空白行</button>
+          <button class="preset-btn" type="button" onclick="loadPreset(3)">4. 標點與數字</button>
+        </div>
+
+        <!-- 自訂多行測資輸入 -->
+        <div class="custom-area-wrap">
+          <textarea id="customInput" class="custom-textarea" aria-label="自訂多行測資">  Mission   impossible 007  
+Hello</textarea>
+          <button class="ctrl-btn primary" type="button" onclick="applyCustomInput()">套用測資</button>
+        </div>
+
+        <!-- 控制列 -->
+        <div class="toolbar" style="margin-bottom:1.15rem;">
+          <button class="ctrl-btn" type="button" onclick="resetLab()">⏮ 重置</button>
+          <button id="btnPrev" class="ctrl-btn" type="button" onclick="prevLabStep()">◀ 上一步</button>
+          <button id="btnNext" class="ctrl-btn primary" type="button" onclick="nextLabStep()">下一步 ▶</button>
+          <button id="btnPlay" class="ctrl-btn" type="button" onclick="toggleLabPlay()">▶ 自動播放</button>
+          <select id="speedSelect" class="speed-select" aria-label="播放速度">
+            <option value="1250">速度：慢</option>
+            <option value="750" selected>速度：正常</option>
+            <option value="350">速度：快</option>
+          </select>
+          <span id="stepProgress" class="step-badge">步驟 1 / 1</span>
+        </div>
+
+        <!-- 左右雙欄：左程式碼 + 解說，右四站工廠 -->
+        <div class="lab-grid">
+          <div>
+            <div class="code-panel no-copy">
+              <div class="code-head">
+                <span>核心 C++ 程式碼</span>
+                <span class="lock-badge">🔒 防複製保護・請親手練習</span>
+              </div>
+              <div id="codeLinesBox" class="dbg-code-body"></div>
+            </div>
+
+            <div class="explain-box">
+              <div class="explain-title">💡 本步驟白話解說</div>
+              <div id="stepExplainText">準備開始執行程式...</div>
+            </div>
+          </div>
+
+          <div class="factory-col">
+            <!-- 第 1 站：總輸送帶 cin -->
+            <div id="station1" class="station-card">
+              <div class="station-head">
+                <span class="station-title">🏭 第 1 站：總輸送帶 <code class="inline-code">cin</code></span>
+                <span id="cinStatusNote" class="station-note">等待讀取</span>
+              </div>
+              <div id="cinBelt" class="tile-strip"></div>
+            </div>
+
+            <!-- 第 2 站：大紙箱 string line -->
+            <div id="station2" class="station-card">
+              <div class="station-head">
+                <span class="station-title">📦 第 2 站：大紙箱 <code class="inline-code">string line</code></span>
+                <span class="station-note">靜態資料，不能用 &gt;&gt;</span>
+              </div>
+              <div id="lineBox" class="tile-strip"></div>
+            </div>
+
+            <!-- 第 3 站：迷你輸送帶 stringstream ss -->
+            <div id="station3" class="station-card">
+              <div class="station-head">
+                <span class="station-title">⚙️ 第 3 站：迷你輸送帶 <code class="inline-code">stringstream ss</code></span>
+                <span id="ssStatusNote" class="station-note">尚未建立</span>
+              </div>
+              <div id="ssBelt" class="tile-strip"></div>
+            </div>
+
+            <!-- 第 4 站：小紙箱 string word & 模擬終端機 cout -->
+            <div id="station4" class="station-card">
+              <div class="station-head">
+                <span class="station-title">🎁 第 4 站：小紙箱 <code class="inline-code">string word</code> ＆ 🖥️ 終端機 <code class="inline-code">cout</code></span>
+              </div>
+              <div class="station4-grid">
+                <div class="word-box">
+                  <div style="font-size:0.76rem; font-weight:700; color:var(--text-muted); margin-bottom:0.45rem;">目前抓到的 <code class="inline-code">word</code>（黃色為 <code class="inline-code">word[0]</code>）</div>
+                  <div id="wordTiles" class="tile-strip"></div>
+                </div>
+                <div class="terminal-box">
+                  <div class="terminal-head">模擬終端機 cout 輸出</div>
+                  <span id="terminalContent"></span><span class="cursor-blink"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組四：三者核心差異對照表 & 課堂口訣 -->
+    <section id="sec-table" class="section">
+      <h2 class="section-title">📊 四、三者核心差異對照表 ＆ 課堂口訣</h2>
+      <p class="section-sub">把這張表跟下面那句口訣記起來，以後遇到多行字串切割題就能秒殺！</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>主角</th>
+              <th>教室比喻</th>
+              <th>本質</th>
+              <th>能不能用 <code class="inline-code">&gt;&gt;</code>？</th>
+              <th>適合用途</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inline-code">cin</code></td>
+              <td>🏭 大門口的總輸送帶</td>
+              <td>標準輸入流（動態）</td>
+              <td>✅ 可以（但分不清空白與換行）</td>
+              <td>讀取整份測資，搭配 <code class="inline-code">getline</code> 一次切一整行</td>
+            </tr>
+            <tr>
+              <td><code class="inline-code">string</code></td>
+              <td>📦 裝好的紙箱</td>
+              <td>靜態文字容器</td>
+              <td>❌ <strong>不行</strong></td>
+              <td>存放整行或單字、取 <code class="inline-code">s[0]</code>、算 <code class="inline-code">s.size()</code></td>
+            </tr>
+            <tr>
+              <td><code class="inline-code">stringstream</code></td>
+              <td>⚙️ 桌上的迷你輸送帶</td>
+              <td>字串輸入流（動態）</td>
+              <td>✅ 可以（自動跳過連續空白）</td>
+              <td>把某一行 <code class="inline-code">string</code> 當成縮小版 <code class="inline-code">cin</code> 來切單字</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mantra-box">
+        📣 課堂口訣：「<code class="inline-code">getline</code> 切行，<code class="inline-code">stringstream</code> 切空白；<code class="inline-code">string</code> 負責裝，<code class="inline-code">ss</code> 負責倒出來。」
+      </div>
+    </section>
+
+    <!-- 模組五：觀念快篩隨堂測驗 -->
+    <section id="sec-quiz" class="section">
+      <h2 class="section-title">📝 五、觀念快篩隨堂測驗</h2>
+      <p class="section-sub">完成這 3 題即時批改小測驗，確認自己真的分清楚 <code class="inline-code">cin</code>、<code class="inline-code">string</code> 與 <code class="inline-code">stringstream</code>！</p>
+
+      <div class="score-bar">
+        <span>隨堂觀念檢測（點選選項立即批改）</span>
+        <span id="quizScore" style="color: var(--accent);">目前答對：0 / 3 題</span>
+      </div>
+
+      <div id="quizList"></div>
+    </section>
+  </main>
+
+  <footer>臺北市立建國高中資訊科潘威歷師彙整製作</footer>
+
+  <!-- 防複製提示 Toast -->
+  <div id="copyToast" class="copy-toast" role="status" aria-live="polite">
+    🔒 程式碼已啟用防複製保護，請親手練習輸入效果更好喔！
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. 工具函式：HTML 跳脫與單遍掃描 C++ 語法高亮
+       ======================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightCpp(code) {
+      const escaped = escapeHtml(code);
+      const regex = /(\/\/.*$)|("(?:\\.|[^"])*"|'(?:\\.|[^'])*')|\b(while|if|else|return|int|char|bool)\b|\b(string|stringstream|cin|cout|getline)\b|\b(\d+)\b/gm;
+      return escaped.replace(regex, (m, cm, str, kw, ty, num) => {
+        if (cm) return '<span class="cm">' + cm + '</span>';
+        if (str) return '<span class="str">' + str + '</span>';
+        if (kw) return '<span class="kw">' + kw + '</span>';
+        if (ty) return '<span class="ty">' + ty + '</span>';
+        if (num) return '<span class="num">' + num + '</span>';
+        return m;
+      });
+    }
+
+    /* ========================================================================
+       2. 主題切換（暗色 / 亮色，try/catch 包裹 localStorage）
+       ======================================================================== */
+    function applyTheme(theme) {
+      const btn = document.getElementById('themeToggleBtn');
+      if (theme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        if (btn) btn.textContent = '🌙 暗色模式';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        if (btn) btn.textContent = '☀️ 亮色模式';
+      }
+      try {
+        localStorage.setItem('cpp_theme', theme);
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      applyTheme(isLight ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        saved = localStorage.getItem('cpp_theme') || 'light';
+      } catch (e) {}
+      applyTheme(saved);
+    }
+
+    /* ========================================================================
+       3. 模組二：慘案現場對比（cin >> word vs. getline + stringstream）
+       ======================================================================== */
+    function setCompare(mode) {
+      const btnWA = document.getElementById('btnCmpWA');
+      const btnAC = document.getElementById('btnCmpAC');
+      const belt = document.getElementById('cmpBelt');
+      const out = document.getElementById('cmpOut');
+      const exp = document.getElementById('cmpExplain');
+
+      if (mode === 'wa') {
+        btnWA.className = 'toggle-btn active-wa';
+        btnAC.className = 'toggle-btn';
+        belt.innerHTML =
+          '<span class="demo-tile picked-wa">A</span>' +
+          '<span class="demo-tile space">␣</span>' +
+          '<span class="demo-tile picked-wa">B</span>' +
+          '<span class="demo-tile nl-ignored" title="被當成普通空白跳過">↵</span>' +
+          '<span class="demo-tile picked-wa">C</span>';
+        out.textContent = 'ABC';
+        out.style.color = '#f87171';
+        exp.className = 'compare-explain wa';
+        exp.innerHTML = '<strong>❌ 慘案原因：</strong><code class="inline-code">cin &gt;&gt; word</code> 把空白 <code class="inline-code">␣</code> 和換行 <code class="inline-code">↵</code> 一視同仁全部跳過，依序夾出 <code class="inline-code">A</code>、<code class="inline-code">B</code>、<code class="inline-code">C</code>，程式完全不知道哪裡該換行，結果全部黏成 <code class="inline-code">ABC</code>！';
+      } else {
+        btnWA.className = 'toggle-btn';
+        btnAC.className = 'toggle-btn active-ac';
+        belt.innerHTML =
+          '<span class="demo-tile picked-ac">A</span>' +
+          '<span class="demo-tile space">␣</span>' +
+          '<span class="demo-tile picked-ac">B</span>' +
+          '<span class="demo-tile nl-cut" title="getline 在此切斷換行">✂️ ↵</span>' +
+          '<span class="demo-tile picked-ac">C</span>';
+        out.textContent = 'AB\nC';
+        out.style.color = '#34d399';
+        exp.className = 'compare-explain ac';
+        exp.innerHTML = '<strong>✅ 正確原理：</strong>大鏟子 <code class="inline-code">getline</code> 遇到 <code class="inline-code">↵</code> 就精準切斷！第一行只把 <code class="inline-code">A B</code> 倒進迷你輸送帶，印出 <code class="inline-code">AB</code> 後換行；接著第二行再處理 <code class="inline-code">C</code>，完美分成兩行！';
+      }
+    }
+
+    /* ========================================================================
+       4. 模組三：核心互動「輸送帶與紙箱 單步資料流實驗室」
+       ======================================================================== */
+    const LAB_CODE = [
+      'string line;                     // 準備大紙箱 line',
+      'while (getline(cin, line)) {     // 大鏟子從總輸送帶鏟一整行',
+      '    stringstream ss(line);       // 把紙箱倒進迷你輸送帶 ss',
+      '    string word;                 // 準備小紙箱 word',
+      '    while (ss >> word) {         // 迷你輸送帶自動跳過空白夾單字',
+      '        cout << word[0];         // 輸出單字的第 0 個字元',
+      '    }',
+      '    cout << \'\\n\';                // 本行結束，換行（全空白行印空行）',
+      '}'
+    ];
+
+    const PRESETS = [
+      'A B\nC',
+      '  Mission   impossible 007  \nHello',
+      'The apple\n   \nis red',
+      'Just do it!\n  42  C++'
+    ];
+
+    let labSteps = [];
+    let labIdx = 0;
+    let labTimer = null;
+    let currentRawInput = '';
+
+    function buildLabSteps(rawText) {
+      // 正規化換行符號
+      const text = rawText.replace(/\r\n/g, '\n');
+      const cinChars = [];
+      for (let i = 0; i < text.length; i++) {
+        cinChars.push(text[i]);
+      }
+
+      const steps = [];
+      let cinPos = 0;
+      let terminal = '';
+
+      steps.push({
+        codeLine: 0,
+        cinChars,
+        cinConsumedEnd: 0,
+        cinScoopStart: -1,
+        cinScoopEnd: -1,
+        cinCursor: 0,
+        cinNote: '全部測資就緒',
+        lineVal: null,
+        ssChars: null,
+        ssSkippedEnd: 0,
+        ssWordStart: -1,
+        ssWordEnd: -1,
+        ssCursor: 0,
+        ssEof: false,
+        ssNote: '尚未建立',
+        wordVal: null,
+        highlightHead: false,
+        terminal: '',
+        flash: ['station2'],
+        explain: '宣告大紙箱 string line，準備從總輸送帶 cin 一行一行鏟資料進來。'
+      });
+
+      // 模擬 while (getline(cin, line))
+      while (cinPos < cinChars.length) {
+        const lineStart = cinPos;
+        while (cinPos < cinChars.length && cinChars[cinPos] !== '\n') {
+          cinPos++;
+        }
+        const lineEnd = cinPos;
+        const hasNewline = (cinPos < cinChars.length && cinChars[cinPos] === '\n');
+        const lineStr = text.slice(lineStart, lineEnd);
+        const nextCinPos = hasNewline ? cinPos + 1 : cinPos;
+
+        // Step: getline(cin, line) 成功
+        steps.push({
+          codeLine: 1,
+          cinChars,
+          cinConsumedEnd: lineStart,
+          cinScoopStart: lineStart,
+          cinScoopEnd: nextCinPos,
+          cinCursor: nextCinPos,
+          cinNote: hasNewline ? '遇到 ↵ 切斷並丟掉 ↵' : '讀到檔尾 EOF',
+          lineVal: lineStr,
+          ssChars: null,
+          ssSkippedEnd: 0,
+          ssWordStart: -1,
+          ssWordEnd: -1,
+          ssCursor: 0,
+          ssEof: false,
+          ssNote: '尚未建立',
+          wordVal: null,
+          highlightHead: false,
+          terminal,
+          flash: ['station1', 'station2'],
+          explain: hasNewline
+            ? '大鏟子 getline 遇到換行符號 ↵，把整行 "' + lineStr + '" 鏟進大紙箱 line，並把 ↵ 丟掉不放進紙箱！'
+            : '大鏟子 getline 讀到最後一行 "' + lineStr + '"（後方已無換行符號），裝進大紙箱 line！'
+        });
+
+        // Step: stringstream ss(line)
+        const ssChars = lineStr.split('');
+        steps.push({
+          codeLine: 2,
+          cinChars,
+          cinConsumedEnd: nextCinPos,
+          cinScoopStart: -1,
+          cinScoopEnd: -1,
+          cinCursor: nextCinPos,
+          cinNote: nextCinPos < cinChars.length ? '等待下一行' : '已到檔案結尾',
+          lineVal: lineStr,
+          ssChars,
+          ssSkippedEnd: 0,
+          ssWordStart: -1,
+          ssWordEnd: -1,
+          ssCursor: 0,
+          ssEof: false,
+          ssNote: '專屬本行的迷你輸送帶就緒',
+          wordVal: null,
+          highlightHead: false,
+          terminal,
+          flash: ['station3'],
+          explain: '把大紙箱 line 裡的內容倒進桌上的迷你輸送帶 ss！現在 ss 只裝著這一行，絕不會越界夾到下一行。'
+        });
+
+        // Step: string word;
+        steps.push({
+          codeLine: 3,
+          cinChars,
+          cinConsumedEnd: nextCinPos,
+          cinScoopStart: -1,
+          cinScoopEnd: -1,
+          cinCursor: nextCinPos,
+          cinNote: nextCinPos < cinChars.length ? '等待下一行' : '已到檔案結尾',
+          lineVal: lineStr,
+          ssChars,
+          ssSkippedEnd: 0,
+          ssWordStart: -1,
+          ssWordEnd: -1,
+          ssCursor: 0,
+          ssEof: false,
+          ssNote: '準備夾取單字',
+          wordVal: '',
+          highlightHead: false,
+          terminal,
+          flash: ['station4'],
+          explain: '準備小紙箱 string word，用來接住迷你輸送帶 ss 夾出來的每個單字。'
+        });
+
+        // 模擬 while (ss >> word)
+        let ssPos = 0;
+        let lastWord = '';
+        while (ssPos < ssChars.length) {
+          const skipStart = ssPos;
+          while (ssPos < ssChars.length && ssChars[ssPos] === ' ') {
+            ssPos++;
+          }
+          const skippedCount = ssPos - skipStart;
+          if (ssPos >= ssChars.length) break;
+
+          const wStart = ssPos;
+          while (ssPos < ssChars.length && ssChars[ssPos] !== ' ') {
+            ssPos++;
+          }
+          const wEnd = ssPos;
+          const word = lineStr.slice(wStart, wEnd);
+          lastWord = word;
+
+          steps.push({
+            codeLine: 4,
+            cinChars,
+            cinConsumedEnd: nextCinPos,
+            cinScoopStart: -1,
+            cinScoopEnd: -1,
+            cinCursor: nextCinPos,
+            cinNote: nextCinPos < cinChars.length ? '等待下一行' : '已到檔案結尾',
+            lineVal: lineStr,
+            ssChars,
+            ssSkippedEnd: wStart,
+            ssWordStart: wStart,
+            ssWordEnd: wEnd,
+            ssCursor: wEnd,
+            ssEof: false,
+            ssNote: '夾出 "' + word + '"',
+            wordVal: word,
+            highlightHead: false,
+            terminal,
+            flash: ['station3', 'station4'],
+            explain: (skippedCount > 0 ? '迷你輸送帶 ss 自動跳過 ' + skippedCount + ' 個空白，' : '迷你輸送帶 ss ') +
+              '夾出單字 "' + word + '" 放進小紙箱 word（while 條件為 true）。'
+          });
+
+          terminal += word[0];
+          steps.push({
+            codeLine: 5,
+            cinChars,
+            cinConsumedEnd: nextCinPos,
+            cinScoopStart: -1,
+            cinScoopEnd: -1,
+            cinCursor: nextCinPos,
+            cinNote: nextCinPos < cinChars.length ? '等待下一行' : '已到檔案結尾',
+            lineVal: lineStr,
+            ssChars,
+            ssSkippedEnd: wStart,
+            ssWordStart: wStart,
+            ssWordEnd: wEnd,
+            ssCursor: wEnd,
+            ssEof: false,
+            ssNote: '已取出字首',
+            wordVal: word,
+            highlightHead: true,
+            terminal,
+            flash: ['station4'],
+            explain: '從小紙箱 word 取出第 0 個字元 \'' + word[0] + '\'，輸出到終端機 cout！'
+          });
+        }
+
+        // while (ss >> word) 結束（本行 EOF）
+        steps.push({
+          codeLine: 4,
+          cinChars,
+          cinConsumedEnd: nextCinPos,
+          cinScoopStart: -1,
+          cinScoopEnd: -1,
+          cinCursor: nextCinPos,
+          cinNote: nextCinPos < cinChars.length ? '等待下一行' : '已到檔案結尾',
+          lineVal: lineStr,
+          ssChars,
+          ssSkippedEnd: ssChars.length,
+          ssWordStart: -1,
+          ssWordEnd: -1,
+          ssCursor: ssChars.length,
+          ssEof: true,
+          ssNote: 'EOF（本行輸送帶空了）',
+          wordVal: lastWord,
+          highlightHead: false,
+          terminal,
+          flash: ['station3'],
+          explain: '迷你輸送帶 ss 後方已經沒有任何非空白字元了！ss >> word 回傳 false，安全跳出內層 while 迴圈。'
+        });
+
+        // cout << '\n';
+        terminal += '\n';
+        steps.push({
+          codeLine: 7,
+          cinChars,
+          cinConsumedEnd: nextCinPos,
+          cinScoopStart: -1,
+          cinScoopEnd: -1,
+          cinCursor: nextCinPos,
+          cinNote: nextCinPos < cinChars.length ? '準備讀取下一行' : '已到檔案結尾',
+          lineVal: lineStr,
+          ssChars,
+          ssSkippedEnd: ssChars.length,
+          ssWordStart: -1,
+          ssWordEnd: -1,
+          ssCursor: ssChars.length,
+          ssEof: true,
+          ssNote: '本行處理完畢',
+          wordVal: lastWord,
+          highlightHead: false,
+          terminal,
+          flash: ['station4'],
+          explain: lineStr.trim() === ''
+            ? '這一行全是空白，內層迴圈一次都沒跑；現在輸出換行符號 \'\\n\'，剛好印出一行空行！'
+            : '這一行所有單字都處理完畢，輸出換行符號 \'\\n\'，準備迎接下一行！'
+        });
+
+        cinPos = nextCinPos;
+      }
+
+      // 外層 while (getline(cin, line)) 結束
+      steps.push({
+        codeLine: 1,
+        cinChars,
+        cinConsumedEnd: cinChars.length,
+        cinScoopStart: -1,
+        cinScoopEnd: -1,
+        cinCursor: cinChars.length,
+        cinNote: 'EOF（總輸送帶空了）',
+        lineVal: null,
+        ssChars: null,
+        ssSkippedEnd: 0,
+        ssWordStart: -1,
+        ssWordEnd: -1,
+        ssCursor: 0,
+        ssEof: false,
+        ssNote: '程式結束',
+        wordVal: null,
+        highlightHead: false,
+        terminal,
+        flash: ['station1'],
+        explain: '總輸送帶 cin 已經全部讀完（遇到檔案結束 EOF），getline 回傳 false，整個程式圓滿結束！'
+      });
+
+      return steps;
+    }
+
+    function renderLab() {
+      const s = labSteps[labIdx];
+      document.getElementById('stepProgress').textContent = '步驟 ' + (labIdx + 1) + ' / ' + labSteps.length;
+      document.getElementById('btnPrev').disabled = labIdx === 0;
+      document.getElementById('btnNext').disabled = labIdx === labSteps.length - 1;
+
+      // 1. 左側程式碼
+      document.getElementById('codeLinesBox').innerHTML = LAB_CODE.map((ln, idx) => {
+        const cls = idx === s.codeLine ? 'dbg-line active-line' : 'dbg-line';
+        return '<div class="' + cls + '"><span class="ln-num">' + (idx + 1) + '</span><span>' + highlightCpp(ln) + '</span></div>';
+      }).join('');
+      document.getElementById('stepExplainText').textContent = s.explain;
+
+      // 2. 站點閃爍回饋
+      ['station1', 'station2', 'station3', 'station4'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.className = s.flash.includes(id) ? 'station-card flash' : 'station-card';
+      });
+
+      // 3. 第 1 站：總輸送帶 cin
+      document.getElementById('cinStatusNote').textContent = s.cinNote;
+      const cinBelt = document.getElementById('cinBelt');
+      if (s.cinChars.length === 0) {
+        cinBelt.innerHTML = '<span class="eof-pill">總輸送帶為空 (EOF)</span>';
+      } else {
+        let html = '';
+        for (let i = 0; i < s.cinChars.length; i++) {
+          const ch = s.cinChars[i];
+          const isNl = ch === '\n';
+          const isSp = ch === ' ';
+          let cls = 'char-tile';
+          if (isNl) cls += ' nl';
+          else if (isSp) cls += ' space';
+
+          if (i >= s.cinScoopStart && i < s.cinScoopEnd) {
+            cls += ' scooped';
+          } else if (i < s.cinConsumedEnd) {
+            cls += ' consumed';
+          }
+
+          const ptr = (i === s.cinCursor) ? '▼' : '';
+          const label = isNl ? '↵' : (isSp ? '␣' : escapeHtml(ch));
+          html += '<div class="tile-slot"><div class="ptr-label">' + ptr + '</div><div class="' + cls + '">' + label + '</div></div>';
+        }
+        if (s.cinCursor >= s.cinChars.length) {
+          html += '<div class="tile-slot"><div class="ptr-label">▼</div><span class="eof-pill">EOF</span></div>';
+        }
+        cinBelt.innerHTML = html;
+      }
+
+      // 4. 第 2 站：大紙箱 string line
+      const lineBox = document.getElementById('lineBox');
+      if (s.lineVal === null) {
+        lineBox.innerHTML = '<span style="color:var(--text-muted); font-size:0.86rem;">(目前尚未裝入資料)</span>';
+      } else if (s.lineVal.length === 0) {
+        lineBox.innerHTML = '<span class="eof-pill">""（空字串，長度 0）</span>';
+      } else {
+        lineBox.innerHTML = s.lineVal.split('').map((ch, idx) => {
+          const isSp = ch === ' ';
+          return '<div class="tile-slot"><div class="char-tile' + (isSp ? ' space' : '') + '">' +
+            (isSp ? '␣' : escapeHtml(ch)) +
+            '</div><div class="char-idx">' + idx + '</div></div>';
+        }).join('');
+      }
+
+      // 5. 第 3 站：迷你輸送帶 stringstream ss
+      document.getElementById('ssStatusNote').textContent = s.ssNote;
+      const ssBelt = document.getElementById('ssBelt');
+      if (s.ssChars === null) {
+        ssBelt.innerHTML = '<span style="color:var(--text-muted); font-size:0.86rem;">(尚未建立迷你輸送帶)</span>';
+      } else if (s.ssChars.length === 0) {
+        ssBelt.innerHTML = '<span class="eof-pill">EOF（本行輸送帶空了，回傳 false）</span>';
+      } else {
+        let html = '';
+        for (let i = 0; i < s.ssChars.length; i++) {
+          const ch = s.ssChars[i];
+          const isSp = ch === ' ';
+          let cls = 'char-tile';
+          if (isSp) cls += ' space';
+          if (i >= s.ssWordStart && i < s.ssWordEnd) {
+            cls += ' extracted';
+          } else if (i < s.ssSkippedEnd) {
+            cls += ' skipped';
+          }
+          const ptr = (i === s.ssCursor && !s.ssEof) ? 'ss▼' : '';
+          html += '<div class="tile-slot"><div class="ptr-label">' + ptr + '</div><div class="' + cls + '">' +
+            (isSp ? '␣' : escapeHtml(ch)) + '</div></div>';
+        }
+        if (s.ssEof) {
+          html += '<div class="tile-slot"><div class="ptr-label">ss▼</div><span class="eof-pill">EOF (false)</span></div>';
+        }
+        ssBelt.innerHTML = html;
+      }
+
+      // 6. 第 4 站：小紙箱 word 與終端機 cout
+      const wordTiles = document.getElementById('wordTiles');
+      if (s.wordVal === null || s.wordVal === '') {
+        wordTiles.innerHTML = '<span style="color:var(--text-muted); font-size:0.85rem;">(空紙箱)</span>';
+      } else {
+        wordTiles.innerHTML = s.wordVal.split('').map((ch, idx) => {
+          const cls = (idx === 0 && s.highlightHead) ? 'char-tile head-char' : 'char-tile';
+          return '<div class="tile-slot"><div class="' + cls + '">' + escapeHtml(ch) + '</div><div class="char-idx">' + idx + '</div></div>';
+        }).join('');
+      }
+      document.getElementById('terminalContent').textContent = s.terminal;
+    }
+
+    function stopLabPlay() {
+      if (labTimer) {
+        clearInterval(labTimer);
+        labTimer = null;
+      }
+      const btn = document.getElementById('btnPlay');
+      if (btn) btn.textContent = '▶ 自動播放';
+    }
+
+    function applyCustomInput() {
+      stopLabPlay();
+      currentRawInput = document.getElementById('customInput').value;
+      labSteps = buildLabSteps(currentRawInput);
+      labIdx = 0;
+      renderLab();
+    }
+
+    function loadPreset(idx) {
+      document.getElementById('customInput').value = PRESETS[idx];
+      applyCustomInput();
+    }
+
+    function resetLab() {
+      stopLabPlay();
+      labIdx = 0;
+      renderLab();
+    }
+
+    function prevLabStep() {
+      stopLabPlay();
+      if (labIdx > 0) {
+        labIdx--;
+        renderLab();
+      }
+    }
+
+    function nextLabStep() {
+      if (labIdx < labSteps.length - 1) {
+        labIdx++;
+        renderLab();
+      } else {
+        stopLabPlay();
+      }
+    }
+
+    function toggleLabPlay() {
+      if (labTimer) {
+        stopLabPlay();
+        return;
+      }
+      if (labIdx >= labSteps.length - 1) {
+        labIdx = 0;
+        renderLab();
+      }
+      const speed = parseInt(document.getElementById('speedSelect').value, 10) || 750;
+      document.getElementById('btnPlay').textContent = '⏸ 暫停播放';
+      labTimer = setInterval(() => {
+        if (labIdx < labSteps.length - 1) {
+          labIdx++;
+          renderLab();
+        } else {
+          stopLabPlay();
+        }
+      }, speed);
+    }
+
+    /* ========================================================================
+       5. 模組五：觀念快篩隨堂測驗
+       ======================================================================== */
+    const QUIZ_DATA = [
+      {
+        q: '1. 為什麼不能直接寫 line >> word 來切割 string line 裡面的單字？',
+        opts: [
+          '因為 string 是「靜態紙箱」（資料容器），不是資料流（Stream），沒有 >> 擷取運算子',
+          '因為 C++ 規定只能用 cin >> word，不能對其他變數使用 >>',
+          '因為 line 裡面只能存一個單字，不能存空白',
+          '因為 >> 只能用來讀取整數 int，不能讀取字串'
+        ],
+        ans: 0,
+        exp: '答對了！string 只是裝文字的靜態紙箱，必須先用 stringstream ss(line) 把它倒進「迷你輸送帶」，才能使用 ss >> word！'
+      },
+      {
+        q: '2. 使用 getline(cin, line) 讀完一行後，原本在行尾的換行符號 \\n 去哪裡了？',
+        opts: [
+          '被放進 line 的最後一個字元裡',
+          '留在總輸送帶 cin 上，等下一次 getline 再讀',
+          '被 getline 從 cin 上取走並丟棄，不會放進 line 裡面',
+          '自動轉換成一個空白字元存進 line'
+        ],
+        ans: 2,
+        exp: '答對了！getline 遇到換行符號 \\n 就會停下，並且把 \\n 從總輸送帶上拿掉丟棄，所以紙箱 line 裡面是乾淨的該行文字。'
+      },
+      {
+        q: '3. 如果某一行輸入全是空白（例如 "   "），執行 stringstream ss(line); 後進入 while (ss >> word) 會發生什麼事？',
+        opts: [
+          '程式會當機（執行期錯誤 RE）',
+          'word 會讀到一個空白字元 " "',
+          'ss >> word 自動跳過所有空白後遇到 EOF，回傳 false，迴圈一次都不執行',
+          'ss >> word 會越界去讀下一行的第一個單字'
+        ],
+        ans: 2,
+        exp: '答對了！迷你輸送帶 ss 上只有這一行的內容，自動跳過空白後就空了（EOF），因此回傳 false，安全跳出迴圈並接著執行 cout << \'\\n\' 印出空行！'
+      }
+    ];
+
+    const quizState = [null, null, null];
+
+    function renderQuiz() {
+      const box = document.getElementById('quizList');
+      box.innerHTML = QUIZ_DATA.map((item, qi) => {
+        const optsHtml = item.opts.map((opt, oi) =>
+          '<button class="quiz-opt" type="button" id="qz_' + qi + '_' + oi + '" onclick="pickQuiz(' + qi + ',' + oi + ')">' +
+          String.fromCharCode(65 + oi) + '. ' + escapeHtml(opt) +
+          '</button>'
+        ).join('');
+        return '<div class="quiz-card">' +
+          '<div class="quiz-q">' + escapeHtml(item.q) + '</div>' +
+          '<div class="quiz-opts">' + optsHtml + '</div>' +
+          '<div id="qzfb_' + qi + '" class="quiz-fb"></div>' +
+          '</div>';
+      }).join('');
+    }
+
+    function pickQuiz(qi, oi) {
+      const item = QUIZ_DATA[qi];
+      const ok = oi === item.ans;
+      quizState[qi] = ok;
+
+      for (let i = 0; i < item.opts.length; i++) {
+        const btn = document.getElementById('qz_' + qi + '_' + i);
+        btn.className = 'quiz-opt';
+        if (i === item.ans) btn.className = 'quiz-opt correct';
+        else if (i === oi && !ok) btn.className = 'quiz-opt wrong';
+      }
+
+      const fb = document.getElementById('qzfb_' + qi);
+      fb.className = 'quiz-fb show ' + (ok ? 'ok' : 'err');
+      fb.textContent = (ok ? '✅ ' : '❌ 再想一下喔！') + item.exp;
+
+      const score = quizState.filter((v) => v === true).length;
+      document.getElementById('quizScore').textContent = '目前答對：' + score + ' / ' + QUIZ_DATA.length + ' 題';
+    }
+
+    /* ========================================================================
+       6. 防複製保護機制（不影響 textarea 正常編輯與貼上）
+       ======================================================================== */
+    let toastTimer = null;
+    function showCopyToast() {
+      const toast = document.getElementById('copyToast');
+      if (!toast) return;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function isEditable(el) {
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === 'TEXTAREA' || tag === 'INPUT' || el.isContentEditable;
+    }
+
+    function initAntiCopyAndKeys() {
+      document.querySelectorAll('.no-copy').forEach((el) => {
+        ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach((evt) => {
+          el.addEventListener(evt, (e) => {
+            e.preventDefault();
+            showCopyToast();
+          });
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (isEditable(document.activeElement)) return;
+
+        if (e.key === 'ArrowRight') {
+          nextLabStep();
+          return;
+        }
+        if (e.key === 'ArrowLeft') {
+          prevLabStep();
+          return;
+        }
+
+        const key = e.key.toLowerCase();
+        const ctrlOrMeta = e.ctrlKey || e.metaKey;
+        if (
+          (ctrlOrMeta && ['c', 'x', 'a', 'u', 's'].includes(key)) ||
+          e.key === 'F12' ||
+          (ctrlOrMeta && e.shiftKey && key === 'i')
+        ) {
+          e.preventDefault();
+          showCopyToast();
+        }
+      });
+    }
+
+    /* ========================================================================
+       7. 初始化
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      setCompare('wa');
+      applyCustomInput();
+      renderQuiz();
+      initAntiCopyAndKeys();
+    });
+  </script>
+</body>
+</html>
